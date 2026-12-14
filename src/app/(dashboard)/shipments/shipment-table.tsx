@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import {
   Table,
   TableBody,
@@ -147,7 +148,7 @@ export function ShipmentTable({
                 <span className="flex items-center gap-1.5">
                   {shipment.agreedPrice.toString()} ₺
                   {!shipment.priceApprovedAt && (
-                    <Badge variant="warning">Onay Bekliyor</Badge>
+                    <StatusChip variant="warning">Onay Bekliyor</StatusChip>
                   )}
                 </span>
               ) : (
@@ -156,9 +157,11 @@ export function ShipmentTable({
             </TableCell>
             <TableCell>
               <div className="flex flex-col gap-1">
-                <Badge variant={paymentStatusBadgeVariant[shipment.paymentStatus]}>
+                <StatusChip
+                  variant={paymentStatusBadgeVariant[shipment.paymentStatus]}
+                >
                   {paymentStatusLabels[shipment.paymentStatus]}
-                </Badge>
+                </StatusChip>
                 {shipment.paymentStatus === "PENDING" &&
                   shipment.paymentDueDate && (
                     <span className="text-muted-foreground text-xs">
@@ -173,15 +176,15 @@ export function ShipmentTable({
             <TableCell>
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-1.5">
-                  <Badge variant={statusBadgeVariant[shipment.status]}>
+                  <StatusChip variant={statusBadgeVariant[shipment.status]}>
                     {shipmentStatusLabel(
                       shipment.transportMode,
                       shipment.status,
                       viewerCompanyType
                     )}
-                  </Badge>
+                  </StatusChip>
                   {shipment.hasOpenIncident && (
-                    <Badge variant="destructive">Arıza</Badge>
+                    <StatusChip variant="destructive">Arıza</StatusChip>
                   )}
                 </div>
                 <span className="text-muted-foreground text-xs">

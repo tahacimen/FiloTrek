@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FileSpreadsheet, Search, X } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { StatusChip } from "@/components/status-chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -248,9 +248,11 @@ export function MyBidsView({ bids }: { bids: MyBidRow[] }) {
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-col gap-0.5">
-                    <Badge variant={shipmentBidStatusBadgeVariant[bid.status]}>
+                    <StatusChip
+                      variant={shipmentBidStatusBadgeVariant[bid.status]}
+                    >
                       {shipmentBidStatusLabels[bid.status]}
-                    </Badge>
+                    </StatusChip>
                     {bid.status === "REJECTED" && bid.shipment.winnerName && (
                       <span className="text-muted-foreground text-xs">
                         Kazanan: {bid.shipment.winnerName}

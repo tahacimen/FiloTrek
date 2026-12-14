@@ -9,8 +9,8 @@ import {
   toggleVehicleMaintenanceAction,
 } from "@/app/(dashboard)/vehicles/actions";
 import { VehicleFormDialog } from "@/app/(dashboard)/vehicles/vehicle-form-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StatusChip } from "@/components/status-chip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,9 +52,9 @@ function DocBadge({
   const variant =
     status === "expired" ? "destructive" : status === "soon" ? "warning" : "success";
   return (
-    <Badge variant={variant} className="whitespace-nowrap">
+    <StatusChip variant={variant} className="whitespace-nowrap">
       {label}: {docStatusLabel(date)}
-    </Badge>
+    </StatusChip>
   );
 }
 
@@ -121,9 +121,9 @@ export function VehicleTable({ vehicles }: { vehicles: SerializableVehicle[] }) 
             <TableCell>{vehicleBedTypeLabels[vehicle.bedType]}</TableCell>
             <TableCell>{vehicle.tonnageCapacity.toString()} ton</TableCell>
             <TableCell>
-              <Badge variant={statusBadgeVariant[vehicle.status]}>
+              <StatusChip variant={statusBadgeVariant[vehicle.status]}>
                 {vehicleStatusLabels[vehicle.status]}
-              </Badge>
+              </StatusChip>
             </TableCell>
             <TableCell>
               <div className="flex flex-col items-start gap-1">
@@ -131,13 +131,13 @@ export function VehicleTable({ vehicles }: { vehicles: SerializableVehicle[] }) 
                   const missing = vehicleMissingDocFields(vehicle);
                   if (missing.length > 0) {
                     return (
-                      <Badge
+                      <StatusChip
                         variant="destructive"
                         className="whitespace-nowrap"
                         title={`Eksik: ${missing.join(", ")}`}
                       >
                         Belge eksik ({missing.length})
-                      </Badge>
+                      </StatusChip>
                     );
                   }
                   return (

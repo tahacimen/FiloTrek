@@ -7,7 +7,7 @@ import {
   setShipmentPaymentAction,
   type PaymentFormState,
 } from "@/app/(dashboard)/shipments/[id]/payment-actions";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -61,9 +61,9 @@ export function PaymentCard({
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Durum</span>
-          <Badge variant={paymentStatusBadgeVariant[paymentStatus]}>
+          <StatusChip variant={paymentStatusBadgeVariant[paymentStatus]}>
             {paymentStatusLabels[paymentStatus]}
-          </Badge>
+          </StatusChip>
         </div>
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Vade tarihi</span>

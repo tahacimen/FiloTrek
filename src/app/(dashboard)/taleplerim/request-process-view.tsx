@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -22,6 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { BidCountdown } from "@/components/bid-countdown";
+import { StatusChip } from "@/components/status-chip";
 import {
   marketplaceRequestStatus,
   marketplaceRequestStatusBadge,
@@ -178,9 +178,9 @@ export function RequestProcessView({ rows }: { rows: RequestRow[] }) {
                     : "—"}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={marketplaceRequestStatusBadge[status]}>
+                  <StatusChip variant={marketplaceRequestStatusBadge[status]}>
                     {marketplaceRequestStatusLabels[status]}
-                  </Badge>
+                  </StatusChip>
                 </TableCell>
                 <TableCell className="text-xs">
                   {status === "AWARDED" && row.awardedSupplierName ? (

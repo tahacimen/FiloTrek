@@ -13,6 +13,7 @@ import { listWarehouses } from "@/core/warehouse/warehouse-service";
 import { requireTenantContext } from "@/core/shared/tenant-context";
 import { NotFoundError } from "@/core/shared/errors";
 import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -193,7 +194,7 @@ export default async function ShipmentDetailPage({
               {transportModeLabels[TransportMode.AIR]}
             </Badge>
           )}
-          <Badge
+          <StatusChip
             variant={statusBadgeVariant[shipment.status]}
             className="text-sm"
             data-testid="shipment-status-badge"
@@ -203,7 +204,7 @@ export default async function ShipmentDetailPage({
               shipment.status,
               ctx.companyType
             )}
-          </Badge>
+          </StatusChip>
         </div>
       </div>
 
