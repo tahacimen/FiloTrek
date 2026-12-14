@@ -209,6 +209,8 @@ model Company {
   bidInvitations      ShipmentBidInvitation[]
   ratingsGiven        Rating[]       @relation("CustomerRatings")
   ratingsReceived     Rating[]       @relation("SupplierRatings")
+  invoicesAsSupplier  Invoice[]      @relation("SupplierInvoices")
+  invoicesAsCustomer  Invoice[]      @relation("CustomerInvoices")
 
   @@map("companies")
 }
@@ -775,6 +777,14 @@ model Shipment {
   completedAt              DateTime?      @map("completed_at")
   cancelledAt              DateTime?      @map("cancelled_at")
 
+  // Faturalama: tamamlanmış bir sefer en fazla bir faturaya bağlanır
+  // (nakliyeci müşterisine kesilen fatura). null = henüz faturalanmadı.
+  // Fatura iptal edilince seferlerin invoiceId'si temizlenir (yeniden
+  // faturalanabilir). Fatura tutarı oluşturma anında dondurulur, bu yüzden
+  // sonradan agreedPrice değişse de fatura toplamı kaymaz.
+  invoiceId                String?        @map("invoice_id") @db.Uuid
+  invoice                  Invoice?       @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
   notifications    Notification[]
   incidents        ShipmentIncident[]
   gateEvents       GateEvent[]
@@ -786,7 +796,52 @@ model Shipment {
   @@index([supplierCompanyId, status])
   @@index([vehicleId])
   @@index([driverId])
+  @@index([invoiceId])
   @@map("shipments")
+}
+
+/** Fatura yaşam döngüsü: taslak → gönderildi → ödendi; her an iptal. */
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  CANCELLED
+}
+
+/**
+ * Nakliyeci (SUPPLIER) tarafından müşteriye (CUSTOMER) kesilen fatura. Bir
+ * veya daha fazla tamamlanmış, henüz faturalanmamış seferi gruplar. Taban
+ * tutar seferlerin agreedPrice toplamıdır; üstüne KDV eklenir. Tutarlar
+ * oluşturma anında dondurulur (baseAmount/vatAmount/totalAmount), böylece
+ * fatura sonradan değişmez bir belge olur.
+ */
+model Invoice {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  number            Int           @unique @default(autoincrement())
+  supplierCompanyId String        @map("supplier_company_id") @db.Uuid
+  customerCompanyId String        @map("customer_company_id") @db.Uuid
+  status            InvoiceStatus @default(DRAFT)
+  issueDate         DateTime      @default(now()) @map("issue_date")
+  dueDate           DateTime?     @map("due_date")
+  vatRate           Decimal       @default(20) @map("vat_rate") @db.Decimal(5, 2)
+  baseAmount        Decimal       @map("base_amount") @db.Decimal(12, 2)
+  vatAmount         Decimal       @map("vat_amount") @db.Decimal(12, 2)
+  totalAmount       Decimal       @map("total_amount") @db.Decimal(12, 2)
+  notes             String?
+  sentAt            DateTime?     @map("sent_at")
+  paidAt            DateTime?     @map("paid_at")
+  cancelledAt       DateTime?     @map("cancelled_at")
+  createdByUserId   String?       @map("created_by_user_id") @db.Uuid
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  supplierCompany Company    @relation("SupplierInvoices", fields: [supplierCompanyId], references: [id])
+  customerCompany Company    @relation("CustomerInvoices", fields: [customerCompanyId], references: [id])
+  shipments       Shipment[]
+
+  @@index([supplierCompanyId, status])
+  @@index([customerCompanyId, status])
+  @@map("invoices")
 }
 
 enum ShipmentBidStatus {

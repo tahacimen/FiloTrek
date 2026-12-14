@@ -246,6 +246,17 @@ export async function cleanupCompanies(companyIds: string[]) {
       ],
     },
   });
+  // Invoices reference companies with ON DELETE RESTRICT, so they must go
+  // before the companies (shipments were already cleared above, and their
+  // invoice link is SET NULL anyway).
+  await prisma.invoice.deleteMany({
+    where: {
+      OR: [
+        { customerCompanyId: { in: companyIds } },
+        { supplierCompanyId: { in: companyIds } },
+      ],
+    },
+  });
   await prisma.vehicle.deleteMany({ where: { companyId: { in: companyIds } } });
   await prisma.driver.deleteMany({ where: { companyId: { in: companyIds } } });
   await prisma.gateGuard.deleteMany({ where: { companyId: { in: companyIds } } });

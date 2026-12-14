@@ -8,6 +8,7 @@ import {
   DriverStatus,
   InvitationRole,
   InvitationStatus,
+  InvoiceStatus,
   PaymentStatus,
   ShipmentBidStatus,
   ShipmentStatus,
@@ -46,6 +47,23 @@ export const shipmentBidStatusBadgeVariant: Record<
   [ShipmentBidStatus.ACCEPTED]: "success",
   [ShipmentBidStatus.REJECTED]: "destructive",
   [ShipmentBidStatus.WITHDRAWN]: "secondary",
+};
+
+export const invoiceStatusLabels: Record<InvoiceStatus, string> = {
+  [InvoiceStatus.DRAFT]: "Taslak",
+  [InvoiceStatus.SENT]: "Gönderildi",
+  [InvoiceStatus.PAID]: "Ödendi",
+  [InvoiceStatus.CANCELLED]: "İptal Edildi",
+};
+
+export const invoiceStatusBadgeVariant: Record<
+  InvoiceStatus,
+  "default" | "secondary" | "outline" | "destructive" | "success" | "warning"
+> = {
+  [InvoiceStatus.DRAFT]: "secondary",
+  [InvoiceStatus.SENT]: "warning",
+  [InvoiceStatus.PAID]: "success",
+  [InvoiceStatus.CANCELLED]: "destructive",
 };
 
 export const vehicleTypeLabels: Record<VehicleType, string> = {
