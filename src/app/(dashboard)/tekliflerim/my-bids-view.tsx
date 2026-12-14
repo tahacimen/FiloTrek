@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { FileSpreadsheet, Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { ListToolbar } from "@/components/list-toolbar";
+import { StatCard } from "@/components/stat-card";
 import { StatusChip } from "@/components/status-chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,33 +60,6 @@ const ALL = "__all__";
 const priceFormatter = new Intl.NumberFormat("tr-TR", {
   maximumFractionDigits: 2,
 });
-
-function StatCard({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string | number;
-  tone?: "default" | "success" | "destructive" | "warning";
-}) {
-  const toneClass =
-    tone === "success"
-      ? "text-emerald-600"
-      : tone === "destructive"
-        ? "text-destructive"
-        : tone === "warning"
-          ? "text-amber-600"
-          : "text-foreground";
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-1 py-4">
-        <span className="text-muted-foreground text-xs">{label}</span>
-        <span className={`text-2xl font-semibold ${toneClass}`}>{value}</span>
-      </CardContent>
-    </Card>
-  );
-}
 
 export function MyBidsView({ bids }: { bids: MyBidRow[] }) {
   const [filters, setFilters] = useState<MyBidFilters>(EMPTY_MY_BID_FILTERS);
@@ -187,30 +160,14 @@ export function MyBidsView({ bids }: { bids: MyBidRow[] }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-sm">
-              {filtered.length} / {bids.length} teklif
-            </span>
-            {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-auto px-2 py-1"
-                onClick={() => setFilters(EMPTY_MY_BID_FILTERS)}
-              >
-                <X />
-                Filtreleri Temizle
-              </Button>
-            )}
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <a href={exportHref}>
-              <FileSpreadsheet />
-              Excel İndir
-            </a>
-          </Button>
-        </div>
+        <ListToolbar
+          count={filtered.length}
+          total={bids.length}
+          unit="teklif"
+          hasActiveFilters={hasActiveFilters}
+          onClear={() => setFilters(EMPTY_MY_BID_FILTERS)}
+          exportHref={exportHref}
+        />
       </div>
 
       {filtered.length === 0 ? (

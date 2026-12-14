@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { StatCard } from "@/components/stat-card";
 import {
   Select,
   SelectContent,
@@ -45,31 +45,6 @@ export type RequestRow = {
 
 const ALL = "__all__";
 const priceFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-
-function StatCard({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone?: "default" | "success" | "warning";
-}) {
-  const toneClass =
-    tone === "success"
-      ? "text-emerald-600"
-      : tone === "warning"
-        ? "text-amber-600"
-        : "text-foreground";
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-1 py-4">
-        <span className="text-muted-foreground text-xs">{label}</span>
-        <span className={`text-2xl font-semibold ${toneClass}`}>{value}</span>
-      </CardContent>
-    </Card>
-  );
-}
 
 export function RequestProcessView({ rows }: { rows: RequestRow[] }) {
   const [filter, setFilter] = useState<MarketplaceRequestStatus | "">("");

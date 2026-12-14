@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FileSpreadsheet, Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 
 import {
   ShipmentTable,
   type ShipmentRow,
 } from "@/app/(dashboard)/shipments/shipment-table";
-import { Button } from "@/components/ui/button";
+import { ListToolbar } from "@/components/list-toolbar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -190,30 +190,14 @@ export function ShipmentList({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-sm">
-              {filtered.length} / {shipments.length} sefer
-            </span>
-            {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-auto px-2 py-1"
-                onClick={() => setFilters(EMPTY_SHIPMENT_FILTERS)}
-              >
-                <X />
-                Filtreleri Temizle
-              </Button>
-            )}
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <a href={exportHref}>
-              <FileSpreadsheet />
-              Excel İndir
-            </a>
-          </Button>
-        </div>
+        <ListToolbar
+          count={filtered.length}
+          total={shipments.length}
+          unit="sefer"
+          hasActiveFilters={hasActiveFilters}
+          onClear={() => setFilters(EMPTY_SHIPMENT_FILTERS)}
+          exportHref={exportHref}
+        />
       </div>
 
       <ShipmentTable
