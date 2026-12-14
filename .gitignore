@@ -54,3 +54,6 @@ next-env.d.ts
 
 # large source design files kept locally, not shipped with the app
 /design-assets
+
+# Claude Code personal/local settings (not shared)
+.claude/settings.local.json
