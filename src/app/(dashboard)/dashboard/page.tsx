@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
+import { AttentionPanel } from "@/components/dashboard/attention-panel";
 import { AutoRefresh } from "@/components/dashboard/auto-refresh";
 import { KpiCards } from "@/components/dashboard/kpi-cards";
 import { MonthlyRevenueChart } from "@/components/dashboard/monthly-revenue-chart";
@@ -24,6 +25,7 @@ import { CarbonFootprintCard } from "@/components/dashboard/carbon-footprint-car
 import { LiveTrackingBoard } from "@/components/dashboard/live-tracking-board";
 import { Reveal } from "@/components/motion/reveal";
 import { customerShipmentStatusLabels } from "@/lib/labels";
+import { buildShipmentAttentionItems } from "@/lib/attention";
 
 export default async function DashboardPage() {
   const ctx = await requireTenantContext();
@@ -43,6 +45,7 @@ export default async function DashboardPage() {
       },
       {} as Record<string, number>
     );
+    const attentionItems = buildShipmentAttentionItems(shipments, "CUSTOMER");
 
     return (
       <div className="flex flex-col gap-6">
@@ -51,6 +54,8 @@ export default async function DashboardPage() {
           title="Gösterge Paneli"
           description="Firmanıza ait seferlerin genel durumu."
         />
+
+        <AttentionPanel items={attentionItems} />
 
         <Reveal>
           <Card className="border-primary/20 bg-primary/5">
@@ -105,13 +110,15 @@ export default async function DashboardPage() {
     );
   }
 
-  const [data, scorecard, emissionsSummary, trackingShipments] =
+  const [data, scorecard, emissionsSummary, trackingShipments, allShipments] =
     await Promise.all([
       getDashboardData(ctx),
       getSupplierScorecard(ctx.companyId),
       getCompanyEmissionsSummary(ctx),
       getActiveShipmentsForTracking(ctx),
+      listShipments(ctx),
     ]);
+  const attentionItems = buildShipmentAttentionItems(allShipments, "SUPPLIER");
 
   return (
     <div className="flex flex-col gap-6">
@@ -120,6 +127,8 @@ export default async function DashboardPage() {
         title="Gösterge Paneli"
         description="Filonuzun anlık durumuna genel bakış."
       />
+
+      <AttentionPanel items={attentionItems} />
 
       <Reveal>
         <ScorecardCard scorecard={scorecard} />
