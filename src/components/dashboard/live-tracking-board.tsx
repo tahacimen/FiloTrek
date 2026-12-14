@@ -12,7 +12,7 @@ import {
   Truck,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -178,9 +178,9 @@ export function LiveTrackingBoard({
                   <CardTitle className="text-base">
                     {selected.trackingNumber}
                   </CardTitle>
-                  <Badge variant={statusBadgeVariant[selected.status]}>
+                  <StatusChip variant={statusBadgeVariant[selected.status]}>
                     {labels[selected.status]}
-                  </Badge>
+                  </StatusChip>
                 </div>
                 <p className="text-muted-foreground text-sm">
                   {selected.origin} → {selected.destination}
@@ -271,9 +271,9 @@ export function LiveTrackingBoard({
                     <span className="truncate text-sm font-semibold">
                       {s.trackingNumber}
                     </span>
-                    <Badge variant={statusBadgeVariant[s.status]} className="shrink-0">
+                    <StatusChip variant={statusBadgeVariant[s.status]} className="shrink-0">
                       {labels[s.status]}
-                    </Badge>
+                    </StatusChip>
                   </div>
                   <p className="text-muted-foreground truncate text-xs">
                     {s.origin} → {s.destination} · {s.otherParty}

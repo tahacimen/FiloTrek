@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check, MapPin, Truck } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatDateTime } from "@/lib/format";
@@ -75,9 +75,9 @@ export function FeaturedShipmentPanel({
             {shipment.originAddress} → {shipment.destinationAddress}
           </CardTitle>
         </div>
-        <Badge variant={statusBadgeVariant[shipment.status]} className="shrink-0">
+        <StatusChip variant={statusBadgeVariant[shipment.status]} className="shrink-0">
           {shipmentStatusLabels[shipment.status]}
-        </Badge>
+        </StatusChip>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-5">
         <div>

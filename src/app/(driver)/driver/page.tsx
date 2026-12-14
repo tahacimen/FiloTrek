@@ -7,7 +7,7 @@ import {
   type DriverDockOption,
 } from "@/core/warehouse/dock-reservation-service";
 import { DriverDockPicker } from "@/app/(driver)/driver/driver-dock-picker";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -126,11 +126,11 @@ export default async function DriverPage() {
                   </CardTitle>
                   <div className="flex items-center gap-2">
                     {shipment.hasOpenIncident && (
-                      <Badge variant="destructive">Arıza</Badge>
+                      <StatusChip variant="destructive">Arıza</StatusChip>
                     )}
-                    <Badge variant={statusBadgeVariant[shipment.status]}>
+                    <StatusChip variant={statusBadgeVariant[shipment.status]}>
                       {shipmentStatusLabels[shipment.status]}
-                    </Badge>
+                    </StatusChip>
                   </div>
                 </div>
               </CardHeader>
@@ -162,7 +162,7 @@ export default async function DriverPage() {
                       <Warehouse className="text-muted-foreground size-4" />
                       Rampa Rezervasyonu
                       {reservation.status === "REQUESTED" && (
-                        <Badge variant="warning">Onay Bekliyor</Badge>
+                        <StatusChip variant="warning">Onay Bekliyor</StatusChip>
                       )}
                     </div>
                     {reservation.status === "REQUESTED" && (

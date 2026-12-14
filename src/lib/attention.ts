@@ -25,6 +25,7 @@ export type AttentionShipment = {
   priceApprovedAt: Date | string | null;
   paymentStatus: string;
   paymentDueDate: Date | string | null;
+  deliveryDiscrepancyNote: string | null;
 };
 
 function isOverdue(due: Date | string | null, now: number): boolean {
@@ -39,12 +40,16 @@ export function buildShipmentAttentionItems(
   now: number = Date.now()
 ): AttentionItem[] {
   let openIncidents = 0;
+  let discrepancies = 0;
   let overduePayments = 0;
   let priceApprovals = 0;
   let pendingAssignments = 0;
 
   for (const s of shipments) {
     if (s.hasOpenIncident) openIncidents += 1;
+    if (s.deliveryDiscrepancyNote && s.deliveryDiscrepancyNote.trim() !== "") {
+      discrepancies += 1;
+    }
     if (s.paymentStatus === "PENDING" && isOverdue(s.paymentDueDate, now)) {
       overduePayments += 1;
     }
@@ -70,6 +75,15 @@ export function buildShipmentAttentionItems(
       key: "incidents",
       label: "Açık arıza / olay",
       count: openIncidents,
+      href: "/shipments",
+      tone: "destructive",
+    });
+  }
+  if (discrepancies > 0) {
+    items.push({
+      key: "discrepancy",
+      label: "Teslimde tutarsızlık / hasar",
+      count: discrepancies,
       href: "/shipments",
       tone: "destructive",
     });

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Truck, XCircle } from "lucide-react";
 
 import { shipmentStatusLabels, statusBadgeVariant } from "@/lib/labels";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { formatRelativeTime } from "@/lib/format";
 import { getShipmentProgressPercent } from "@/core/shipment/shipment-transitions";
 import { ShipmentStatus } from "@/generated/prisma/enums";
@@ -88,9 +88,9 @@ export function ActivityFeed({ rows }: { rows: ActivityRow[] }) {
                       {row.trackingNumber}
                     </span>
                     {row.hasOpenIncident && (
-                      <Badge variant="destructive" className="text-[10px]">
+                      <StatusChip variant="destructive" className="text-[10px]">
                         Arıza
-                      </Badge>
+                      </StatusChip>
                     )}
                   </div>
                   <p className="text-muted-foreground truncate text-xs">
@@ -98,9 +98,9 @@ export function ActivityFeed({ rows }: { rows: ActivityRow[] }) {
                   </p>
                 </div>
                 <div className="flex flex-col items-start gap-1 sm:items-end">
-                  <Badge variant={statusBadgeVariant[row.status]} className="text-xs">
+                  <StatusChip variant={statusBadgeVariant[row.status]} className="text-xs">
                     {shipmentStatusLabels[row.status]}
-                  </Badge>
+                  </StatusChip>
                   <span className="text-muted-foreground text-[11px]">
                     {formatRelativeTime(row.updatedAt)}
                   </span>

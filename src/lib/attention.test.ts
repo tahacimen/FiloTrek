@@ -15,6 +15,7 @@ function ship(overrides: Partial<AttentionShipment>): AttentionShipment {
     priceApprovedAt: null,
     paymentStatus: "PAID",
     paymentDueDate: null,
+    deliveryDiscrepancyNote: null,
     ...overrides,
   };
 }
@@ -76,6 +77,22 @@ describe("buildShipmentAttentionItems", () => {
     expect(supplier.find((i) => i.key === "assignment")?.count).toBe(2);
     const customer = buildShipmentAttentionItems(shipments, "CUSTOMER", NOW);
     expect(customer.find((i) => i.key === "assignment")).toBeUndefined();
+  });
+
+  it("flags delivery discrepancies for either role (ignoring blank notes)", () => {
+    const items = buildShipmentAttentionItems(
+      [
+        ship({ deliveryDiscrepancyNote: "2 koli hasarlı" }),
+        ship({ deliveryDiscrepancyNote: "   " }), // blank → not counted
+        ship({ deliveryDiscrepancyNote: null }),
+      ],
+      "CUSTOMER",
+      NOW
+    );
+    expect(items.find((i) => i.key === "discrepancy")).toMatchObject({
+      count: 1,
+      tone: "destructive",
+    });
   });
 
   it("orders destructive items ahead of warnings", () => {

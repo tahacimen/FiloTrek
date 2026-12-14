@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PackageSearch, ShieldCheck } from "lucide-react";
 
 import { Logo } from "@/components/logo";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   customerShipmentStatusLabels,
@@ -78,11 +78,11 @@ export default async function LiveTrackPage({
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
-                  <Badge variant={statusBadgeVariant[result.status]} className="text-sm">
+                  <StatusChip variant={statusBadgeVariant[result.status]} className="text-sm">
                     {customerShipmentStatusLabels[result.status]}
-                  </Badge>
+                  </StatusChip>
                   {result.hasOpenIncident && (
-                    <Badge variant="destructive">Arıza bildirildi</Badge>
+                    <StatusChip variant="destructive">Arıza bildirildi</StatusChip>
                   )}
                 </div>
               </CardHeader>
