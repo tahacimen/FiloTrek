@@ -1,13 +1,14 @@
 "use client";
 
-import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { useState, useTransition } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteGateGuardAction } from "@/app/(dashboard)/gate-guards/actions";
 import { GateGuardFormDialog } from "@/app/(dashboard)/gate-guards/gate-guard-form-dialog";
 import { StatusChip } from "@/components/status-chip";
-import { Button } from "@/components/ui/button";
+import { RowActionsMenu } from "@/components/row-actions-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -17,6 +18,54 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { SerializableGateGuard } from "@/app/(dashboard)/gate-guards/types";
+
+function GateGuardRow({
+  gateGuard,
+  isPending,
+  onDelete,
+}: {
+  gateGuard: SerializableGateGuard;
+  isPending: boolean;
+  onDelete: (g: SerializableGateGuard) => void;
+}) {
+  const [editOpen, setEditOpen] = useState(false);
+  return (
+    <TableRow>
+      <TableCell className="font-medium">{gateGuard.fullName}</TableCell>
+      <TableCell>{gateGuard.email}</TableCell>
+      <TableCell>
+        <StatusChip variant={gateGuard.isActive ? "success" : "outline"}>
+          {gateGuard.isActive ? "Aktif" : "Pasif"}
+        </StatusChip>
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center justify-end">
+          <RowActionsMenu disabled={isPending}>
+            <DropdownMenuItem
+              onSelect={() => setTimeout(() => setEditOpen(true), 0)}
+            >
+              <Pencil />
+              Düzenle
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => onDelete(gateGuard)}
+            >
+              <Trash2 />
+              Sil
+            </DropdownMenuItem>
+          </RowActionsMenu>
+          <GateGuardFormDialog
+            gateGuard={gateGuard}
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            hideTrigger
+          />
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export function GateGuardTable({
   gateGuards,
@@ -60,29 +109,12 @@ export function GateGuardTable({
       </TableHeader>
       <TableBody>
         {gateGuards.map((gateGuard) => (
-          <TableRow key={gateGuard.id}>
-            <TableCell className="font-medium">{gateGuard.fullName}</TableCell>
-            <TableCell>{gateGuard.email}</TableCell>
-            <TableCell>
-              <StatusChip variant={gateGuard.isActive ? "success" : "outline"}>
-                {gateGuard.isActive ? "Aktif" : "Pasif"}
-              </StatusChip>
-            </TableCell>
-            <TableCell>
-              <div className="flex items-center justify-end gap-1">
-                <GateGuardFormDialog gateGuard={gateGuard} />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  disabled={isPending}
-                  onClick={() => handleDelete(gateGuard)}
-                >
-                  <span className="sr-only">Sil</span>
-                  <Trash2 />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
+          <GateGuardRow
+            key={gateGuard.id}
+            gateGuard={gateGuard}
+            isPending={isPending}
+            onDelete={handleDelete}
+          />
         ))}
       </TableBody>
     </Table>

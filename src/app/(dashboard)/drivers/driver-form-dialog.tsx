@@ -23,8 +23,20 @@ import { Separator } from "@/components/ui/separator";
 import { confirmSubmit } from "@/lib/confirm-submit";
 import type { SerializableDriver } from "@/app/(dashboard)/drivers/types";
 
-export function DriverFormDialog({ driver }: { driver?: SerializableDriver }) {
-  const [open, setOpen] = useState(false);
+export function DriverFormDialog({
+  driver,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  driver?: SerializableDriver;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const isEdit = !!driver;
   const action = isEdit
     ? updateDriverAction.bind(null, driver.id)
@@ -48,18 +60,20 @@ export function DriverFormDialog({ driver }: { driver?: SerializableDriver }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {isEdit ? (
-          <Button variant="ghost" size="icon">
-            <Pencil />
-          </Button>
-        ) : (
-          <Button>
-            <Plus />
-            Yeni Şoför
-          </Button>
-        )}
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          {isEdit ? (
+            <Button variant="ghost" size="icon">
+              <Pencil />
+            </Button>
+          ) : (
+            <Button>
+              <Plus />
+              Yeni Şoför
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy, Loader2, Mail, MessageCircle, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -35,17 +35,33 @@ function toWhatsAppPhone(phone: string) {
  * channels share that same URL (the e-mail action re-reads the current token
  * rather than rotating it).
  */
-export function DriverShareDialog({ driver }: { driver: SerializableDriver }) {
-  const [open, setOpen] = useState(false);
+export function DriverShareDialog({
+  driver,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  driver: SerializableDriver;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [emailing, setEmailing] = useState(false);
 
-  async function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (next && !url) {
+  // Issue the login link the first time the dialog opens — works whether it's
+  // opened by its own trigger or externally from the row actions menu.
+  useEffect(() => {
+    if (!open || url || loading) return;
+    let cancelled = false;
+    async function loadLink() {
       setLoading(true);
       const result = await getDriverLoginLinkAction(driver.id);
+      if (cancelled) return;
       setLoading(false);
       if ("error" in result) {
         toast.error(result.error);
@@ -54,7 +70,12 @@ export function DriverShareDialog({ driver }: { driver: SerializableDriver }) {
       }
       setUrl(result.url);
     }
-  }
+    void loadLink();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   function copy() {
     if (!url) return;
@@ -79,13 +100,15 @@ export function DriverShareDialog({ driver }: { driver: SerializableDriver }) {
     : "#";
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" title="Giriş Bağlantısı Paylaş">
-          <span className="sr-only">Giriş Bağlantısı Paylaş</span>
-          <Share2 />
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={setOpen}>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button variant="ghost" size="icon" title="Giriş Bağlantısı Paylaş">
+            <span className="sr-only">Giriş Bağlantısı Paylaş</span>
+            <Share2 />
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Giriş Bağlantısı Paylaş</DialogTitle>

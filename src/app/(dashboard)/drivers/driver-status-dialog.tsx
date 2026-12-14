@@ -39,8 +39,20 @@ function toDateInput(value: Date | string | null): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-export function DriverStatusDialog({ driver }: { driver: SerializableDriver }) {
-  const [open, setOpen] = useState(false);
+export function DriverStatusDialog({
+  driver,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  driver: SerializableDriver;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const [isStatusPending, startStatusTransition] = useTransition();
   const [leaveState, leaveAction, isLeavePending] = useActionState<
     DriverFormState,
@@ -71,12 +83,14 @@ export function DriverStatusDialog({ driver }: { driver: SerializableDriver }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" title="Durum & İzin">
-          <span className="sr-only">Durum & İzin Yönet</span>
-          <CalendarClock />
-        </Button>
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button variant="ghost" size="icon" title="Durum & İzin">
+            <span className="sr-only">Durum & İzin Yönet</span>
+            <CalendarClock />
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Durum & İzin — {driver.fullName}</DialogTitle>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { useState, useTransition } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { removeContractRateAction } from "@/app/(dashboard)/contracts/actions";
@@ -9,7 +9,8 @@ import {
   ContractFormDialog,
   type ContractRateDTO,
 } from "@/app/(dashboard)/contracts/contract-form-dialog";
-import { Button } from "@/components/ui/button";
+import { RowActionsMenu } from "@/components/row-actions-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -36,6 +37,54 @@ function scopeDisplay(r: Row): string {
   if (r.destinationDistrict)
     return `${r.destinationProvince} / ${r.destinationDistrict}`;
   return r.destinationProvince ?? "—";
+}
+
+function ContractRow({
+  r,
+  customers,
+  isPending,
+  onRemove,
+}: {
+  r: Row;
+  customers: CustomerOption[];
+  isPending: boolean;
+  onRemove: (r: Row) => void;
+}) {
+  const [editOpen, setEditOpen] = useState(false);
+  return (
+    <TableRow>
+      <TableCell className="font-medium">{r.customerName}</TableCell>
+      <TableCell>{contractPricingMethodLabels[r.method]}</TableCell>
+      <TableCell>{scopeDisplay(r)}</TableCell>
+      <TableCell>{amountDisplay(r)}</TableCell>
+      <TableCell>
+        <div className="flex items-center justify-end">
+          <RowActionsMenu disabled={isPending}>
+            <DropdownMenuItem
+              onSelect={() => setTimeout(() => setEditOpen(true), 0)}
+            >
+              <Pencil />
+              Düzenle
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => onRemove(r)}
+            >
+              <Trash2 />
+              Sil
+            </DropdownMenuItem>
+          </RowActionsMenu>
+          <ContractFormDialog
+            customers={customers}
+            rate={r}
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            hideTrigger
+          />
+        </div>
+      </TableCell>
+    </TableRow>
+  );
 }
 
 export function ContractTable({
@@ -78,26 +127,13 @@ export function ContractTable({
       </TableHeader>
       <TableBody>
         {rows.map((r) => (
-          <TableRow key={r.id}>
-            <TableCell className="font-medium">{r.customerName}</TableCell>
-            <TableCell>{contractPricingMethodLabels[r.method]}</TableCell>
-            <TableCell>{scopeDisplay(r)}</TableCell>
-            <TableCell>{amountDisplay(r)}</TableCell>
-            <TableCell>
-              <div className="flex items-center justify-end gap-1">
-                <ContractFormDialog customers={customers} rate={r} />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  disabled={isPending}
-                  onClick={() => handleRemove(r)}
-                >
-                  <span className="sr-only">Sil</span>
-                  <Trash2 />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
+          <ContractRow
+            key={r.id}
+            r={r}
+            customers={customers}
+            isPending={isPending}
+            onRemove={handleRemove}
+          />
         ))}
       </TableBody>
     </Table>

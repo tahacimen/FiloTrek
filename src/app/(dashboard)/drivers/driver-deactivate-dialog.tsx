@@ -34,10 +34,18 @@ import type { SerializableDriver } from "@/app/(dashboard)/drivers/types";
 
 export function DriverDeactivateDialog({
   driver,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   driver: SerializableDriver;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const [reason, setReason] = useState<string>(DriverDeactivationReason.LEFT_JOB);
   const [isReactivating, startReactivate] = useTransition();
   const [state, formAction, isPending] = useActionState<
@@ -64,18 +72,20 @@ export function DriverDeactivateDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          title={driver.isActive ? "Devre Dışı Bırak" : "Yeniden Etkinleştir"}
-        >
-          <span className="sr-only">
-            {driver.isActive ? "Devre Dışı Bırak" : "Yeniden Etkinleştir"}
-          </span>
-          <UserRoundX className={driver.isActive ? "" : "text-destructive"} />
-        </Button>
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            title={driver.isActive ? "Devre Dışı Bırak" : "Yeniden Etkinleştir"}
+          >
+            <span className="sr-only">
+              {driver.isActive ? "Devre Dışı Bırak" : "Yeniden Etkinleştir"}
+            </span>
+            <UserRoundX className={driver.isActive ? "" : "text-destructive"} />
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         {driver.isActive ? (
           <>

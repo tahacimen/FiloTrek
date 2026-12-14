@@ -24,10 +24,18 @@ import type { SerializableGateGuard } from "@/app/(dashboard)/gate-guards/types"
 
 export function GateGuardFormDialog({
   gateGuard,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   gateGuard?: SerializableGateGuard;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const isEdit = !!gateGuard;
   const action = isEdit
     ? updateGateGuardAction.bind(null, gateGuard.id)
@@ -48,18 +56,20 @@ export function GateGuardFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {isEdit ? (
-          <Button variant="ghost" size="icon">
-            <Pencil />
-          </Button>
-        ) : (
-          <Button>
-            <Plus />
-            Yeni Nizamiye Kullanıcısı
-          </Button>
-        )}
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          {isEdit ? (
+            <Button variant="ghost" size="icon">
+              <Pencil />
+            </Button>
+          ) : (
+            <Button>
+              <Plus />
+              Yeni Nizamiye Kullanıcısı
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>

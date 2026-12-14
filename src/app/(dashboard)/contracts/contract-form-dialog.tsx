@@ -44,11 +44,19 @@ type CustomerOption = { id: string; name: string };
 export function ContractFormDialog({
   customers,
   rate,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   customers: CustomerOption[];
   rate?: ContractRateDTO;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const isEdit = !!rate;
   const action = isEdit
     ? updateContractRateAction.bind(null, rate.id)
@@ -79,18 +87,20 @@ export function ContractFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {isEdit ? (
-          <Button variant="ghost" size="icon">
-            <Pencil />
-          </Button>
-        ) : (
-          <Button>
-            <Plus />
-            Yeni Sözleşme Kalemi
-          </Button>
-        )}
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          {isEdit ? (
+            <Button variant="ghost" size="icon">
+              <Pencil />
+            </Button>
+          ) : (
+            <Button>
+              <Plus />
+              Yeni Sözleşme Kalemi
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
