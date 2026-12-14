@@ -7,6 +7,7 @@ import * as marketplaceService from "@/core/marketplace/marketplace-service";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
 import { BidFormDialog } from "@/app/(dashboard)/pazaryeri/bid-form-dialog";
 import { BidCountdown } from "@/components/bid-countdown";
 
@@ -77,21 +78,18 @@ export default async function PazaryeriPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Pazaryeri</h1>
-          <p className="text-muted-foreground text-sm">
-            Müşterilerin belirli bir tedarikçi seçmeden pazara açtığı seferler —
-            teklif verin, müşteri en uygun teklifi kabul etsin.
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/tekliflerim">
-            <ReceiptText />
-            Tekliflerim
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Pazaryeri"
+        description="Müşterilerin belirli bir tedarikçi seçmeden pazara açtığı seferler — teklif verin, müşteri en uygun teklifi kabul etsin."
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/tekliflerim">
+              <ReceiptText />
+              Tekliflerim
+            </Link>
+          </Button>
+        }
+      />
 
       {invited.length > 0 && (
         <Card className="border-amber-300">

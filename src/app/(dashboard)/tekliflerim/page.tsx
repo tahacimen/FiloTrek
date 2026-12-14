@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireTenantContext } from "@/core/shared/tenant-context";
 import { listMyBids } from "@/core/marketplace/marketplace-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
 import {
   MyBidsView,
   type MyBidRow,
@@ -41,13 +42,10 @@ export default async function TekliflerimPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Tekliflerim</h1>
-        <p className="text-muted-foreground text-sm">
-          Pazaryerinde verdiğiniz tekliflerin geçmişi ve sonuçları — kazanılan,
-          kaybedilen ve bekleyen işler.
-        </p>
-      </div>
+      <PageHeader
+        title="Tekliflerim"
+        description="Pazaryerinde verdiğiniz tekliflerin geçmişi ve sonuçları — kazanılan, kaybedilen ve bekleyen işler."
+      />
       <Card>
         <CardHeader>
           <CardTitle>Teklif Geçmişi</CardTitle>

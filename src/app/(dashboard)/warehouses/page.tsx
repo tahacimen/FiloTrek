@@ -7,6 +7,7 @@ import { listWarehouses } from "@/core/warehouse/warehouse-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
 import {
   dockReservationTypeLabels,
   vehicleBedTypeLabels,
@@ -25,23 +26,21 @@ export default async function WarehousesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Depo & Rampa</h1>
-          <p className="text-muted-foreground text-sm">
-            Depolarınızı, rampalarınızı ve kapı rezervasyonlarını yönetin.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/warehouses/report">
-              <BarChart3 />
-              Rapor
-            </Link>
-          </Button>
-          <WarehouseFormDialog />
-        </div>
-      </div>
+      <PageHeader
+        title="Depo & Rampa"
+        description="Depolarınızı, rampalarınızı ve kapı rezervasyonlarını yönetin."
+        actions={
+          <>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/warehouses/report">
+                <BarChart3 />
+                Rapor
+              </Link>
+            </Button>
+            <WarehouseFormDialog />
+          </>
+        }
+      />
 
       {warehouses.length === 0 && (
         <Card>

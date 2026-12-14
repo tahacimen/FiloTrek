@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireTenantContext } from "@/core/shared/tenant-context";
 import { listConsignees } from "@/core/consignee/consignee-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
 import { ConsigneeFormDialog } from "@/app/(dashboard)/consignees/consignee-form-dialog";
 import { ConsigneeTable } from "@/app/(dashboard)/consignees/consignee-table";
 
@@ -23,16 +24,11 @@ export default async function ConsigneesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Cariler</h1>
-          <p className="text-muted-foreground text-sm">
-            Malı teslim alan carileriniz (alıcılar). Araç çağırırken teslim
-            noktası olarak seçersiniz; il/ilçe otomatik gelir.
-          </p>
-        </div>
-        <ConsigneeFormDialog />
-      </div>
+      <PageHeader
+        title="Cariler"
+        description="Malı teslim alan carileriniz (alıcılar). Araç çağırırken teslim noktası olarak seçersiniz; il/ilçe otomatik gelir."
+        actions={<ConsigneeFormDialog />}
+      />
       <Card>
         <CardHeader>
           <CardTitle>Tüm Cariler ({consignees.length})</CardTitle>

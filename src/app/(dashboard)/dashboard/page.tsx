@@ -11,6 +11,7 @@ import {
 } from "@/core/shipment/shipment-service";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
 import { AutoRefresh } from "@/components/dashboard/auto-refresh";
 import { KpiCards } from "@/components/dashboard/kpi-cards";
 import { MonthlyRevenueChart } from "@/components/dashboard/monthly-revenue-chart";
@@ -46,12 +47,10 @@ export default async function DashboardPage() {
     return (
       <div className="flex flex-col gap-6">
         <AutoRefresh intervalMs={30_000} />
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Gösterge Paneli</h1>
-          <p className="text-muted-foreground text-sm">
-            Firmanıza ait seferlerin genel durumu.
-          </p>
-        </div>
+        <PageHeader
+          title="Gösterge Paneli"
+          description="Firmanıza ait seferlerin genel durumu."
+        />
 
         <Reveal>
           <Card className="border-primary/20 bg-primary/5">
@@ -117,12 +116,10 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <AutoRefresh intervalMs={30_000} />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Gösterge Paneli</h1>
-        <p className="text-muted-foreground text-sm">
-          Filonuzun anlık durumuna genel bakış.
-        </p>
-      </div>
+      <PageHeader
+        title="Gösterge Paneli"
+        description="Filonuzun anlık durumuna genel bakış."
+      />
 
       <Reveal>
         <ScorecardCard scorecard={scorecard} />
