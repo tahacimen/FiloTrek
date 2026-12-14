@@ -53,6 +53,51 @@ export async function getShipment(ctx: TenantContext, shipmentId: string) {
   return shipment;
 }
 
+const DELIVERY_DISCREPANCY_NOTE_MAX = 1000;
+
+/**
+ * Teslimde fark/hasar notu (SAP TM freight order discrepancy). The receiving
+ * party — customer or supplier, whichever is on the shipment — records a
+ * free-text discrepancy (eksik/hasarlı/fazla teslimat) once the vehicle is at
+ * the delivery point or the shipment is completed. An empty note clears a
+ * previously recorded one. getShipmentForTenant scopes the shipment to the
+ * acting company (customer OR supplier side), so a stranger can't touch it.
+ */
+export async function recordDeliveryDiscrepancy(
+  ctx: TenantContext,
+  shipmentId: string,
+  rawNote: string
+) {
+  const shipment = await shipmentRepository.getShipmentForTenant(
+    ctx,
+    shipmentId
+  );
+  if (!shipment) throw new NotFoundError("Sefer bulunamadı.");
+  if (
+    shipment.status !== ShipmentStatus.AT_DELIVERY_POINT &&
+    shipment.status !== ShipmentStatus.COMPLETED
+  ) {
+    throw new ValidationError(
+      "Tutarsızlık notu yalnızca teslimat noktasına varıldığında veya sefer tamamlandıktan sonra girilebilir."
+    );
+  }
+  const note = rawNote.trim();
+  if (note.length > DELIVERY_DISCREPANCY_NOTE_MAX) {
+    throw new ValidationError(
+      `Not en fazla ${DELIVERY_DISCREPANCY_NOTE_MAX} karakter olabilir.`
+    );
+  }
+  const clearing = note.length === 0;
+  await prisma.shipment.update({
+    where: { id: shipment.id },
+    data: {
+      deliveryDiscrepancyNote: clearing ? null : note,
+      deliveryDiscrepancyAt: clearing ? null : new Date(),
+      deliveryDiscrepancyByUserId: clearing ? null : ctx.userId,
+    },
+  });
+}
+
 export type TrackingShipment = {
   id: string;
   trackingNumber: number;

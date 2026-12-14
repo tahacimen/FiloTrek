@@ -186,6 +186,9 @@ export function ShipmentTable({
                   {shipment.hasOpenIncident && (
                     <StatusChip variant="destructive">Arıza</StatusChip>
                   )}
+                  {shipment.deliveryDiscrepancyNote && (
+                    <StatusChip variant="warning">Tutarsızlık</StatusChip>
+                  )}
                 </div>
                 <span className="text-muted-foreground text-xs">
                   {formatDateTime(shipment.updatedAt)}

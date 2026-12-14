@@ -761,6 +761,15 @@ model Shipment {
   paymentStatus            PaymentStatus  @default(PENDING) @map("payment_status")
   paymentDueDate           DateTime?      @map("payment_due_date")
   paidAt                   DateTime?      @map("paid_at")
+  // Teslimde fark/hasar notu (SAP TM "freight order discrepancy"): teslimat
+  // noktasına varıldığında ya da sefer tamamlandıktan sonra, malı teslim
+  // alan müşteri veya nakliyeci "eksik/hasarlı/fazla" gibi bir tutarsızlığı
+  // serbest metin olarak kaydeder. Not girildiyse tutarsızlık bildirilmiş
+  // sayılır (ayrı bir boolean tutulmaz).
+  deliveryDiscrepancyNote    String?      @map("delivery_discrepancy_note")
+  deliveryDiscrepancyAt      DateTime?    @map("delivery_discrepancy_at")
+  deliveryDiscrepancyByUserId String?     @map("delivery_discrepancy_by_user_id") @db.Uuid
+
   createdAt                DateTime       @default(now()) @map("created_at")
   updatedAt                DateTime       @updatedAt @map("updated_at")
   completedAt              DateTime?      @map("completed_at")

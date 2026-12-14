@@ -366,6 +366,29 @@ export async function confirmWaybillAction(
   return undefined;
 }
 
+/** Teslimde fark/hasar notu — alıcı (müşteri veya nakliyeci) kaydeder/günceller. */
+export async function recordDeliveryDiscrepancyAction(
+  shipmentId: string,
+  _prevState: ShipmentFormState,
+  formData: FormData
+): Promise<ShipmentFormState> {
+  try {
+    const ctx = await requireTenantContext();
+    const note = formData.get("note");
+    await shipmentService.recordDeliveryDiscrepancy(
+      ctx,
+      shipmentId,
+      typeof note === "string" ? note : ""
+    );
+  } catch (error) {
+    return { error: toActionErrorMessage(error) };
+  }
+  revalidatePath(`/shipments/${shipmentId}`);
+  revalidatePath("/shipments");
+  revalidatePath("/dashboard");
+  return undefined;
+}
+
 export type LiveLinkResult = { url: string } | { error: string };
 
 /** N5: mint-or-reuse the shipment's live-tracking token and return its public URL. */

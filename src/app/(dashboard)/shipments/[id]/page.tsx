@@ -44,6 +44,7 @@ import { NotifyDriverCard } from "@/app/(dashboard)/shipments/[id]/notify-driver
 import { LatestLoadingCard } from "@/app/(dashboard)/shipments/[id]/latest-loading-card";
 import { LiveShareCard } from "@/app/(dashboard)/shipments/[id]/live-share-card";
 import { WaybillCard } from "@/app/(dashboard)/shipments/[id]/waybill-card";
+import { DeliveryDiscrepancyCard } from "@/app/(dashboard)/shipments/[id]/delivery-discrepancy-card";
 import { BidListCard } from "@/app/(dashboard)/shipments/[id]/bid-list-card";
 import { RatingCard } from "@/app/(dashboard)/shipments/[id]/rating-card";
 import { ShipmentLiveMap } from "@/components/shipment-live-map-loader";
@@ -613,6 +614,13 @@ export default async function ShipmentDetailPage({
         status={shipment.status}
         waybillPhotoUrl={shipment.waybillPhotoUrl}
         confirmed={shipment.waybillConfirmedAt != null}
+      />
+
+      <DeliveryDiscrepancyCard
+        shipmentId={shipment.id}
+        status={shipment.status}
+        note={shipment.deliveryDiscrepancyNote}
+        recordedAt={shipment.deliveryDiscrepancyAt}
       />
 
       <LoadReadyCard
