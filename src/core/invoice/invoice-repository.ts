@@ -81,6 +81,29 @@ export function listBillableShipments(
   });
 }
 
+/** All billable shipments of this supplier, each with its customer — grouped client-side in the create form. */
+export function listAllBillableForSupplier(supplierCompanyId: string) {
+  return prisma.shipment.findMany({
+    where: {
+      supplierCompanyId,
+      status: ShipmentStatus.COMPLETED,
+      invoiceId: null,
+      agreedPrice: { not: null },
+    },
+    select: {
+      id: true,
+      trackingNumber: true,
+      originAddress: true,
+      destinationAddress: true,
+      tonnage: true,
+      agreedPrice: true,
+      completedAt: true,
+      customerCompany: { select: { id: true, name: true } },
+    },
+    orderBy: { completedAt: "desc" },
+  });
+}
+
 /** Customers this supplier has at least one billable (completed, unbilled) shipment for. */
 export async function listCustomersWithBillableShipments(
   supplierCompanyId: string

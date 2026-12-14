@@ -18,6 +18,7 @@ import {
   FileText,
   ReceiptText,
   Gavel,
+  Wallet,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ const supplierNavItems = [
   { href: "/contracts", label: "Sözleşmeler", icon: FileText },
   { href: "/pazaryeri", label: "Pazaryeri", icon: HandCoins },
   { href: "/tekliflerim", label: "Tekliflerim", icon: ReceiptText },
+  { href: "/faturalar", label: "Faturalar", icon: Wallet },
 ];
 
 const customerNavItems = [

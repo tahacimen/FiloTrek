@@ -37,6 +37,12 @@ export function listBillableCustomers(ctx: TenantContext) {
   return invoiceRepository.listCustomersWithBillableShipments(ctx.companyId);
 }
 
+/** Supplier-only: all billable shipments (any customer) for the create form. */
+export function listAllBillableForSupplier(ctx: TenantContext) {
+  requireCompanyType(ctx, CompanyType.SUPPLIER);
+  return invoiceRepository.listAllBillableForSupplier(ctx.companyId);
+}
+
 /**
  * Create an invoice for a customer from a set of this supplier's completed,
  * unbilled shipments. Totals (base + KDV) are computed and frozen here; the
