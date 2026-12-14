@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { deleteGateGuardAction } from "@/app/(dashboard)/gate-guards/actions";
 import { GateGuardFormDialog } from "@/app/(dashboard)/gate-guards/gate-guard-form-dialog";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -64,9 +64,9 @@ export function GateGuardTable({
             <TableCell className="font-medium">{gateGuard.fullName}</TableCell>
             <TableCell>{gateGuard.email}</TableCell>
             <TableCell>
-              <Badge variant={gateGuard.isActive ? "success" : "outline"}>
+              <StatusChip variant={gateGuard.isActive ? "success" : "outline"}>
                 {gateGuard.isActive ? "Aktif" : "Pasif"}
-              </Badge>
+              </StatusChip>
             </TableCell>
             <TableCell>
               <div className="flex items-center justify-end gap-1">

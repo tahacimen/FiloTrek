@@ -31,8 +31,22 @@ export type ConsigneeDTO = {
   taxNumber: string | null;
 };
 
-export function ConsigneeFormDialog({ consignee }: { consignee?: ConsigneeDTO }) {
-  const [open, setOpen] = useState(false);
+export function ConsigneeFormDialog({
+  consignee,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  consignee?: ConsigneeDTO;
+  /** Controlled open state (e.g. when opened from a row actions menu). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Hide the built-in trigger button (dialog is driven externally). */
+  hideTrigger?: boolean;
+}) {
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const isEdit = !!consignee;
   const action = isEdit
     ? updateConsigneeAction.bind(null, consignee.id)
@@ -50,18 +64,20 @@ export function ConsigneeFormDialog({ consignee }: { consignee?: ConsigneeDTO })
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {isEdit ? (
-          <Button variant="ghost" size="icon">
-            <Pencil />
-          </Button>
-        ) : (
-          <Button>
-            <Plus />
-            Yeni Cari
-          </Button>
-        )}
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          {isEdit ? (
+            <Button variant="ghost" size="icon">
+              <Pencil />
+            </Button>
+          ) : (
+            <Button>
+              <Plus />
+              Yeni Cari
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{isEdit ? "Cariyi Düzenle" : "Yeni Cari Ekle"}</DialogTitle>

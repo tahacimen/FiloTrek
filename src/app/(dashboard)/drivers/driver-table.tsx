@@ -12,7 +12,7 @@ import { DriverFormDialog } from "@/app/(dashboard)/drivers/driver-form-dialog";
 import { DriverShareDialog } from "@/app/(dashboard)/drivers/driver-share-dialog";
 import { DriverStatusDialog } from "@/app/(dashboard)/drivers/driver-status-dialog";
 import { DriverDeactivateDialog } from "@/app/(dashboard)/drivers/driver-deactivate-dialog";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -87,14 +87,14 @@ export function DriverTable({ drivers }: { drivers: SerializableDriver[] }) {
             <TableCell>{driver.phone}</TableCell>
             <TableCell>{driver.licenseNumber}</TableCell>
             <TableCell>
-              <Badge variant={effectiveDriverStatusBadgeVariant[effective]}>
+              <StatusChip variant={effectiveDriverStatusBadgeVariant[effective]}>
                 {effectiveDriverStatusLabels[effective]}
-              </Badge>
+              </StatusChip>
             </TableCell>
             <TableCell>
-              <Badge variant={driver.hasActiveLoginLink ? "success" : "outline"}>
+              <StatusChip variant={driver.hasActiveLoginLink ? "success" : "outline"}>
                 {driver.hasActiveLoginLink ? "Bağlantı Aktif" : "Bağlantı Yok"}
-              </Badge>
+              </StatusChip>
             </TableCell>
             <TableCell>
               <div className="flex items-center justify-end gap-1">

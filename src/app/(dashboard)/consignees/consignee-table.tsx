@@ -1,7 +1,7 @@
 "use client";
 
-import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { useState, useTransition } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { removeConsigneeAction } from "@/app/(dashboard)/consignees/actions";
@@ -9,7 +9,8 @@ import {
   ConsigneeFormDialog,
   type ConsigneeDTO,
 } from "@/app/(dashboard)/consignees/consignee-form-dialog";
-import { Button } from "@/components/ui/button";
+import { RowActionsMenu } from "@/components/row-actions-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -18,6 +19,54 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
+function ConsigneeRow({
+  consignee,
+  isPending,
+  onRemove,
+}: {
+  consignee: ConsigneeDTO;
+  isPending: boolean;
+  onRemove: (c: ConsigneeDTO) => void;
+}) {
+  const [editOpen, setEditOpen] = useState(false);
+  return (
+    <TableRow>
+      <TableCell className="font-medium">{consignee.title}</TableCell>
+      <TableCell>
+        {consignee.province} / {consignee.district}
+      </TableCell>
+      <TableCell>{consignee.phone ?? "—"}</TableCell>
+      <TableCell>
+        <div className="flex items-center justify-end">
+          <RowActionsMenu disabled={isPending}>
+            {/* Defer opening until the menu has closed, so focus doesn't
+                tug between the closing menu and the opening dialog. */}
+            <DropdownMenuItem
+              onSelect={() => setTimeout(() => setEditOpen(true), 0)}
+            >
+              <Pencil />
+              Düzenle
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => onRemove(consignee)}
+            >
+              <Trash2 />
+              Sil
+            </DropdownMenuItem>
+          </RowActionsMenu>
+          <ConsigneeFormDialog
+            consignee={consignee}
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            hideTrigger
+          />
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export function ConsigneeTable({ consignees }: { consignees: ConsigneeDTO[] }) {
   const [isPending, startTransition] = useTransition();
@@ -51,27 +100,12 @@ export function ConsigneeTable({ consignees }: { consignees: ConsigneeDTO[] }) {
       </TableHeader>
       <TableBody>
         {consignees.map((c) => (
-          <TableRow key={c.id}>
-            <TableCell className="font-medium">{c.title}</TableCell>
-            <TableCell>
-              {c.province} / {c.district}
-            </TableCell>
-            <TableCell>{c.phone ?? "—"}</TableCell>
-            <TableCell>
-              <div className="flex items-center justify-end gap-1">
-                <ConsigneeFormDialog consignee={c} />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  disabled={isPending}
-                  onClick={() => handleRemove(c)}
-                >
-                  <span className="sr-only">Sil</span>
-                  <Trash2 />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
+          <ConsigneeRow
+            key={c.id}
+            consignee={c}
+            isPending={isPending}
+            onRemove={handleRemove}
+          />
         ))}
       </TableBody>
     </Table>

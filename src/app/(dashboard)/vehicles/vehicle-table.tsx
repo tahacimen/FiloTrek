@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { MoreHorizontal, Wrench } from "lucide-react";
+import { Wrench } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -9,14 +9,9 @@ import {
   toggleVehicleMaintenanceAction,
 } from "@/app/(dashboard)/vehicles/actions";
 import { VehicleFormDialog } from "@/app/(dashboard)/vehicles/vehicle-form-dialog";
-import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/status-chip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { RowActionsMenu } from "@/components/row-actions-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -162,33 +157,26 @@ export function VehicleTable({ vehicles }: { vehicles: SerializableVehicle[] }) 
             <TableCell>
               <div className="flex items-center justify-end gap-1">
                 <VehicleFormDialog vehicle={vehicle} />
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" disabled={isPending}>
-                      <MoreHorizontal />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {(vehicle.status === "AVAILABLE" ||
-                      vehicle.status === "MAINTENANCE") && (
-                      <DropdownMenuItem
-                        onClick={() => handleToggleMaintenance(vehicle)}
-                      >
-                        <Wrench />
-                        {vehicle.status === "MAINTENANCE"
-                          ? "Bakımdan Çıkar"
-                          : "Bakıma Al"}
-                      </DropdownMenuItem>
-                    )}
+                <RowActionsMenu disabled={isPending}>
+                  {(vehicle.status === "AVAILABLE" ||
+                    vehicle.status === "MAINTENANCE") && (
                     <DropdownMenuItem
-                      variant="destructive"
-                      disabled={vehicle.status !== "AVAILABLE"}
-                      onClick={() => handleDelete(vehicle)}
+                      onClick={() => handleToggleMaintenance(vehicle)}
                     >
-                      Sil
+                      <Wrench />
+                      {vehicle.status === "MAINTENANCE"
+                        ? "Bakımdan Çıkar"
+                        : "Bakıma Al"}
                     </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  )}
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={vehicle.status !== "AVAILABLE"}
+                    onClick={() => handleDelete(vehicle)}
+                  >
+                    Sil
+                  </DropdownMenuItem>
+                </RowActionsMenu>
               </div>
             </TableCell>
           </TableRow>
