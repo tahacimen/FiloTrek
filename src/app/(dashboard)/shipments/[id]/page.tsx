@@ -1,5 +1,13 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPinned, Navigation, Package, Truck, User } from "lucide-react";
+import {
+  FileText,
+  MapPinned,
+  Navigation,
+  Package,
+  Truck,
+  User,
+} from "lucide-react";
 
 import {
   getDeliveryPhoto,
@@ -14,6 +22,7 @@ import { requireTenantContext } from "@/core/shared/tenant-context";
 import { NotFoundError } from "@/core/shared/errors";
 import { Badge } from "@/components/ui/badge";
 import { StatusChip } from "@/components/status-chip";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -161,6 +170,12 @@ export default async function ShipmentDetailPage({
           <p className="text-muted-foreground text-sm">
             Oluşturulma: {formatDateTime(shipment.createdAt)}
           </p>
+          <Button asChild variant="outline" size="sm" className="mt-3">
+            <Link href={`/belge/${shipment.id}`} target="_blank">
+              <FileText />
+              Taşıma Belgesi (PDF)
+            </Link>
+          </Button>
         </div>
         <div className="flex items-center gap-2">
           {shipment.fromMarketplace && (
