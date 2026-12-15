@@ -7,6 +7,8 @@
  * aggregated row (label + count + where to go), destructive items first.
  */
 
+import { invoiceOverdue } from "@/lib/invoice";
+
 export type AttentionTone = "warning" | "destructive";
 
 export type AttentionItem = {
@@ -27,6 +29,38 @@ export type AttentionShipment = {
   paymentDueDate: Date | string | null;
   deliveryDiscrepancyNote: string | null;
 };
+
+/** The minimal invoice shape for the overdue-invoice attention item. */
+export type AttentionInvoice = {
+  status: string;
+  dueDate: Date | string | null;
+};
+
+/**
+ * A single attention row for overdue (sent, unpaid, past-due) invoices — the
+ * supplier's uncollected receivables or the customer's unpaid bills. Returns
+ * null when none are overdue.
+ */
+export function overdueInvoiceItem(
+  invoices: AttentionInvoice[],
+  viewer: "SUPPLIER" | "CUSTOMER",
+  now: number = Date.now()
+): AttentionItem | null {
+  const count = invoices.filter((i) =>
+    invoiceOverdue(i.status, i.dueDate, now)
+  ).length;
+  if (count === 0) return null;
+  return {
+    key: "invoice-overdue",
+    label:
+      viewer === "SUPPLIER"
+        ? "Vadesi geçmiş fatura (tahsilat)"
+        : "Vadesi geçmiş fatura",
+    count,
+    href: viewer === "SUPPLIER" ? "/faturalar" : "/faturalarim",
+    tone: "destructive",
+  };
+}
 
 function isOverdue(due: Date | string | null, now: number): boolean {
   if (!due) return false;

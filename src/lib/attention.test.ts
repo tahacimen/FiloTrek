@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildShipmentAttentionItems,
+  overdueInvoiceItem,
   type AttentionShipment,
 } from "@/lib/attention";
 
@@ -93,6 +94,19 @@ describe("buildShipmentAttentionItems", () => {
       count: 1,
       tone: "destructive",
     });
+  });
+
+  it("builds an overdue-invoice item (role-specific href), else null", () => {
+    const invoices = [
+      { status: "SENT", dueDate: "2026-06-01T00:00:00Z" }, // overdue
+      { status: "SENT", dueDate: "2026-07-01T00:00:00Z" }, // future
+      { status: "PAID", dueDate: "2026-06-01T00:00:00Z" }, // paid
+    ];
+    const supplier = overdueInvoiceItem(invoices, "SUPPLIER", NOW);
+    expect(supplier).toMatchObject({ count: 1, href: "/faturalar", tone: "destructive" });
+    const customer = overdueInvoiceItem(invoices, "CUSTOMER", NOW);
+    expect(customer?.href).toBe("/faturalarim");
+    expect(overdueInvoiceItem([], "SUPPLIER", NOW)).toBeNull();
   });
 
   it("orders destructive items ahead of warnings", () => {

@@ -25,19 +25,26 @@ import { CarbonFootprintCard } from "@/components/dashboard/carbon-footprint-car
 import { LiveTrackingBoard } from "@/components/dashboard/live-tracking-board";
 import { Reveal } from "@/components/motion/reveal";
 import { customerShipmentStatusLabels } from "@/lib/labels";
-import { buildShipmentAttentionItems } from "@/lib/attention";
+import { buildShipmentAttentionItems, overdueInvoiceItem } from "@/lib/attention";
+import * as invoiceService from "@/core/invoice/invoice-service";
 
 export default async function DashboardPage() {
   const ctx = await requireTenantContext();
 
   if (ctx.companyType === "CUSTOMER") {
-    const [shipments, operationalKpis, emissionsSummary, trackingShipments] =
-      await Promise.all([
-        listShipments(ctx),
-        getOperationalKpis(ctx),
-        getCompanyEmissionsSummary(ctx),
-        getActiveShipmentsForTracking(ctx),
-      ]);
+    const [
+      shipments,
+      operationalKpis,
+      emissionsSummary,
+      trackingShipments,
+      invoices,
+    ] = await Promise.all([
+      listShipments(ctx),
+      getOperationalKpis(ctx),
+      getCompanyEmissionsSummary(ctx),
+      getActiveShipmentsForTracking(ctx),
+      invoiceService.listCustomerInvoices(ctx),
+    ]);
     const counts = shipments.reduce(
       (acc, s) => {
         acc[s.status] = (acc[s.status] ?? 0) + 1;
@@ -46,6 +53,8 @@ export default async function DashboardPage() {
       {} as Record<string, number>
     );
     const attentionItems = buildShipmentAttentionItems(shipments, "CUSTOMER");
+    const invoiceItem = overdueInvoiceItem(invoices, "CUSTOMER");
+    if (invoiceItem) attentionItems.unshift(invoiceItem);
 
     return (
       <div className="flex flex-col gap-6">
@@ -110,15 +119,24 @@ export default async function DashboardPage() {
     );
   }
 
-  const [data, scorecard, emissionsSummary, trackingShipments, allShipments] =
-    await Promise.all([
-      getDashboardData(ctx),
-      getSupplierScorecard(ctx.companyId),
-      getCompanyEmissionsSummary(ctx),
-      getActiveShipmentsForTracking(ctx),
-      listShipments(ctx),
-    ]);
+  const [
+    data,
+    scorecard,
+    emissionsSummary,
+    trackingShipments,
+    allShipments,
+    invoices,
+  ] = await Promise.all([
+    getDashboardData(ctx),
+    getSupplierScorecard(ctx.companyId),
+    getCompanyEmissionsSummary(ctx),
+    getActiveShipmentsForTracking(ctx),
+    listShipments(ctx),
+    invoiceService.listSupplierInvoices(ctx),
+  ]);
   const attentionItems = buildShipmentAttentionItems(allShipments, "SUPPLIER");
+  const invoiceItem = overdueInvoiceItem(invoices, "SUPPLIER");
+  if (invoiceItem) attentionItems.unshift(invoiceItem);
 
   return (
     <div className="flex flex-col gap-6">
