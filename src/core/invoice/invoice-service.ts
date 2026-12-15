@@ -4,6 +4,11 @@ import type { TenantContext } from "@/core/shared/tenant-context";
 import { NotFoundError, ValidationError } from "@/core/shared/errors";
 import * as invoiceRepository from "@/core/invoice/invoice-repository";
 import { createInvoiceInputSchema } from "@/lib/validation/invoice";
+import {
+  accountTotals,
+  summarizeByCustomer,
+  type CustomerBalance,
+} from "@/lib/cari";
 import { CompanyType, ShipmentStatus } from "@/generated/prisma/client";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -101,6 +106,48 @@ export async function createInvoice(ctx: TenantContext, rawInput: unknown) {
 
     return invoice;
   });
+}
+
+/** Supplier-only: per-customer receivable balances (cari hesaplar). */
+export async function getCustomerBalances(
+  ctx: TenantContext
+): Promise<CustomerBalance[]> {
+  requireCompanyType(ctx, CompanyType.SUPPLIER);
+  const invoices = await invoiceRepository.listIssuedInvoicesForSupplier(
+    ctx.companyId
+  );
+  return summarizeByCustomer(
+    invoices.map((i) => ({
+      customerId: i.customerCompanyId,
+      customerName: i.customerCompany.name,
+      status: i.status,
+      total: Number(i.totalAmount),
+    }))
+  );
+}
+
+/** Supplier-only: one customer's account statement (issued invoices + totals). */
+export async function getCustomerStatement(
+  ctx: TenantContext,
+  customerCompanyId: string
+) {
+  requireCompanyType(ctx, CompanyType.SUPPLIER);
+  const invoices =
+    await invoiceRepository.listIssuedInvoicesForCustomerOfSupplier(
+      ctx.companyId,
+      customerCompanyId
+    );
+  if (invoices.length === 0) {
+    throw new NotFoundError("Bu müşteri için kesilmiş fatura bulunamadı.");
+  }
+  const totals = accountTotals(
+    invoices.map((i) => ({ status: i.status, total: Number(i.totalAmount) }))
+  );
+  return {
+    customer: invoices[0].customerCompany,
+    invoices,
+    totals,
+  };
 }
 
 async function ownedSupplierInvoice(ctx: TenantContext, invoiceId: string) {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus, Wallet } from "lucide-react";
 
 import { requireTenantContext } from "@/core/shared/tenant-context";
 import * as invoiceService from "@/core/invoice/invoice-service";
@@ -52,12 +52,20 @@ export default async function FaturalarPage() {
         title="Faturalar"
         description="Tamamlanan seferleri gruplayıp müşterilerinize fatura kesin; gönderim ve tahsilat durumunu buradan takip edin."
         actions={
-          <Button asChild disabled={billableCustomers.length === 0}>
-            <Link href="/faturalar/yeni">
-              <Plus />
-              Yeni Fatura
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/faturalar/cari">
+                <Wallet />
+                Cari Hesaplar
+              </Link>
+            </Button>
+            <Button asChild disabled={billableCustomers.length === 0}>
+              <Link href="/faturalar/yeni">
+                <Plus />
+                Yeni Fatura
+              </Link>
+            </Button>
+          </>
         }
       />
 

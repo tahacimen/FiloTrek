@@ -81,6 +81,50 @@ export function listBillableShipments(
   });
 }
 
+/** Issued (sent/paid) invoices of this supplier — light rows for the cari balance view. */
+export function listIssuedInvoicesForSupplier(companyId: string) {
+  return prisma.invoice.findMany({
+    where: { supplierCompanyId: companyId, status: { in: ["SENT", "PAID"] } },
+    select: {
+      id: true,
+      number: true,
+      status: true,
+      totalAmount: true,
+      issueDate: true,
+      dueDate: true,
+      paidAt: true,
+      customerCompanyId: true,
+      customerCompany: { select: { id: true, name: true } },
+    },
+    orderBy: { issueDate: "desc" },
+  });
+}
+
+/** One customer's issued invoices with this supplier — for their account statement. */
+export function listIssuedInvoicesForCustomerOfSupplier(
+  supplierCompanyId: string,
+  customerCompanyId: string
+) {
+  return prisma.invoice.findMany({
+    where: {
+      supplierCompanyId,
+      customerCompanyId,
+      status: { in: ["SENT", "PAID"] },
+    },
+    select: {
+      id: true,
+      number: true,
+      status: true,
+      totalAmount: true,
+      issueDate: true,
+      dueDate: true,
+      paidAt: true,
+      customerCompany: { select: { id: true, name: true } },
+    },
+    orderBy: { issueDate: "desc" },
+  });
+}
+
 /** All billable shipments of this supplier, each with its customer — grouped client-side in the create form. */
 export function listAllBillableForSupplier(supplierCompanyId: string) {
   return prisma.shipment.findMany({
