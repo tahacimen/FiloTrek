@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Printer } from "lucide-react";
 
 import { getInvoice } from "@/core/invoice/invoice-service";
 import { requireTenantContext } from "@/core/shared/tenant-context";
@@ -76,9 +76,17 @@ export default async function FaturaDetayPage({
         </div>
       </div>
 
-      {isSupplier && (
-        <InvoiceActions invoiceId={invoice.id} status={invoice.status} />
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {isSupplier && (
+          <InvoiceActions invoiceId={invoice.id} status={invoice.status} />
+        )}
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/fatura/${invoice.id}`} target="_blank">
+            <Printer />
+            Yazdır / PDF
+          </Link>
+        </Button>
+      </div>
 
       <Card>
         <CardHeader>
