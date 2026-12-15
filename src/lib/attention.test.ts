@@ -109,6 +109,22 @@ describe("buildShipmentAttentionItems", () => {
     expect(overdueInvoiceItem([], "SUPPLIER", NOW)).toBeNull();
   });
 
+  it("flags live shipments still in customs (not cleared), skipping finished ones", () => {
+    const items = buildShipmentAttentionItems(
+      [
+        ship({ customsDeclaration: { status: "INSPECTION" } }), // live, open
+        ship({ customsDeclaration: { status: "CLEARED" } }), // released
+        ship({ status: "COMPLETED", customsDeclaration: { status: "DECLARED" } }), // finished
+      ],
+      "SUPPLIER",
+      NOW
+    );
+    expect(items.find((i) => i.key === "customs")).toMatchObject({
+      count: 1,
+      tone: "warning",
+    });
+  });
+
   it("orders destructive items ahead of warnings", () => {
     const items = buildShipmentAttentionItems(
       [

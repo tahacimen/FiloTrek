@@ -28,6 +28,7 @@ export type AttentionShipment = {
   paymentStatus: string;
   paymentDueDate: Date | string | null;
   deliveryDiscrepancyNote: string | null;
+  customsDeclaration?: { status: string } | null;
 };
 
 /** The minimal invoice shape for the overdue-invoice attention item. */
@@ -78,11 +79,21 @@ export function buildShipmentAttentionItems(
   let overduePayments = 0;
   let priceApprovals = 0;
   let pendingAssignments = 0;
+  let inCustoms = 0;
 
   for (const s of shipments) {
     if (s.hasOpenIncident) openIncidents += 1;
     if (s.deliveryDiscrepancyNote && s.deliveryDiscrepancyNote.trim() !== "") {
       discrepancies += 1;
+    }
+    // A customs declaration still open (not released) on a live shipment.
+    if (
+      s.customsDeclaration &&
+      s.customsDeclaration.status !== "CLEARED" &&
+      s.status !== "COMPLETED" &&
+      s.status !== "CANCELLED"
+    ) {
+      inCustoms += 1;
     }
     if (s.paymentStatus === "PENDING" && isOverdue(s.paymentDueDate, now)) {
       overduePayments += 1;
@@ -145,6 +156,15 @@ export function buildShipmentAttentionItems(
       key: "assignment",
       label: "Atama bekleyen sefer",
       count: pendingAssignments,
+      href: "/shipments",
+      tone: "warning",
+    });
+  }
+  if (inCustoms > 0) {
+    items.push({
+      key: "customs",
+      label: "Gümrükte bekleyen sefer",
+      count: inCustoms,
       href: "/shipments",
       tone: "warning",
     });
