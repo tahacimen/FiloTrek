@@ -10,6 +10,7 @@ export type CariInvoice = {
   customerName: string;
   status: string;
   total: number;
+  paid: number;
 };
 
 export type AccountTotals = {
@@ -24,21 +25,35 @@ export type CustomerBalance = AccountTotals & {
   customerName: string;
 };
 
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Totals over issued invoices (SENT/PARTIAL/PAID), using each invoice's own
+ * collected amount so partial payments count correctly: invoiced is the total
+ * billed, paid is the total collected, outstanding is the remaining balance.
+ */
 export function accountTotals(
-  invoices: { status: string; total: number }[]
+  invoices: { status: string; total: number; paid: number }[]
 ): AccountTotals {
   let count = 0;
   let invoiced = 0;
   let paid = 0;
   let outstanding = 0;
   for (const i of invoices) {
-    if (i.status !== "SENT" && i.status !== "PAID") continue;
+    if (i.status !== "SENT" && i.status !== "PARTIAL" && i.status !== "PAID") {
+      continue;
+    }
     count += 1;
     invoiced += i.total;
-    if (i.status === "PAID") paid += i.total;
-    if (i.status === "SENT") outstanding += i.total;
+    paid += i.paid;
+    outstanding += Math.max(0, i.total - i.paid);
   }
-  return { count, invoiced, paid, outstanding };
+  return {
+    count,
+    invoiced: round2(invoiced),
+    paid: round2(paid),
+    outstanding: round2(outstanding),
+  };
 }
 
 /** Per-customer balances, most-owed first. */

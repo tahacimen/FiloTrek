@@ -18,3 +18,16 @@ export const createInvoiceInputSchema = z.object({
 });
 
 export type CreateInvoiceInput = z.infer<typeof createInvoiceInputSchema>;
+
+/** Bir faturaya karşı tahsilat (kısmi/tam) kaydı girdisi. */
+export const paymentInputSchema = z.object({
+  amount: z.coerce.number().positive("Tutar sıfırdan büyük olmalı.").max(1_000_000_000),
+  paidAt: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+  note: z.string().trim().max(500).optional(),
+});
+
+export type PaymentInput = z.infer<typeof paymentInputSchema>;

@@ -51,17 +51,19 @@ export function InvoiceActions({
           Gönderildi İşaretle
         </Button>
       )}
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={isPending}
-        onClick={() =>
-          run(markInvoicePaidAction, "Fatura ödendi olarak işaretlendi.")
-        }
-      >
-        <CheckCircle2 />
-        Ödendi İşaretle
-      </Button>
+      {(status === "SENT" || status === "PARTIAL") && (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={isPending}
+          onClick={() =>
+            run(markInvoicePaidAction, "Fatura tamamen tahsil edildi olarak işaretlendi.")
+          }
+        >
+          <CheckCircle2 />
+          Tamamını Tahsil Et
+        </Button>
+      )}
       <Button
         size="sm"
         variant="ghost"

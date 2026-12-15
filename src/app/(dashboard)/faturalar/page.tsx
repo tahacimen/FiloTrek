@@ -18,7 +18,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { invoiceStatusBadgeVariant, invoiceStatusLabels } from "@/lib/labels";
-import { formatInvoiceNo, invoiceOverdue } from "@/lib/invoice";
+import {
+  formatInvoiceNo,
+  invoiceOverdue,
+  remainingAmount,
+  sumPayments,
+} from "@/lib/invoice";
 
 const priceFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
@@ -36,11 +41,15 @@ export default async function FaturalarPage() {
   const summary = invoices.reduce(
     (acc, inv) => {
       if (inv.status === "DRAFT") acc.draft += 1;
-      if (inv.status === "SENT") acc.sent += 1;
+      if (inv.status === "SENT" || inv.status === "PARTIAL") acc.sent += 1;
       if (inv.status === "PAID") acc.paid += 1;
       if (invoiceOverdue(inv.status, inv.dueDate)) acc.overdue += 1;
-      if (inv.status === "SENT")
-        acc.outstanding += Number(inv.totalAmount);
+      if (inv.status === "SENT" || inv.status === "PARTIAL") {
+        acc.outstanding += remainingAmount(
+          Number(inv.totalAmount),
+          sumPayments(inv.payments)
+        );
+      }
       return acc;
     },
     { draft: 0, sent: 0, paid: 0, overdue: 0, outstanding: 0 }

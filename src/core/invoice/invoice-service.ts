@@ -3,12 +3,20 @@ import { requireCompanyType } from "@/core/shared/authorization";
 import type { TenantContext } from "@/core/shared/tenant-context";
 import { NotFoundError, ValidationError } from "@/core/shared/errors";
 import * as invoiceRepository from "@/core/invoice/invoice-repository";
-import { createInvoiceInputSchema } from "@/lib/validation/invoice";
+import {
+  createInvoiceInputSchema,
+  paymentInputSchema,
+} from "@/lib/validation/invoice";
 import {
   accountTotals,
   summarizeByCustomer,
   type CustomerBalance,
 } from "@/lib/cari";
+import {
+  collectionStatus,
+  remainingAmount,
+  sumPayments,
+} from "@/lib/invoice";
 import { CompanyType, ShipmentStatus } from "@/generated/prisma/client";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -122,6 +130,7 @@ export async function getCustomerBalances(
       customerName: i.customerCompany.name,
       status: i.status,
       total: Number(i.totalAmount),
+      paid: sumPayments(i.payments),
     }))
   );
 }
@@ -141,7 +150,11 @@ export async function getCustomerStatement(
     throw new NotFoundError("Bu müşteri için kesilmiş fatura bulunamadı.");
   }
   const totals = accountTotals(
-    invoices.map((i) => ({ status: i.status, total: Number(i.totalAmount) }))
+    invoices.map((i) => ({
+      status: i.status,
+      total: Number(i.totalAmount),
+      paid: sumPayments(i.payments),
+    }))
   );
   return {
     customer: invoices[0].customerCompany,
@@ -171,16 +184,117 @@ export async function markInvoiceSent(ctx: TenantContext, invoiceId: string) {
   });
 }
 
-/** DRAFT/SENT → PAID: the supplier records the invoice as collected. */
+/**
+ * Record a (partial or full) collection against an invoice. The amount can't
+ * exceed the remaining balance; the invoice's status is recomputed to PARTIAL
+ * or PAID from the running total. Atomic so concurrent payments can't overshoot.
+ */
+export async function recordPayment(
+  ctx: TenantContext,
+  invoiceId: string,
+  rawInput: unknown
+) {
+  const invoice = await ownedSupplierInvoice(ctx, invoiceId);
+  if (invoice.status !== "SENT" && invoice.status !== "PARTIAL") {
+    throw new ValidationError(
+      "Tahsilat yalnızca gönderilmiş (veya kısmen ödenmiş) faturalara eklenebilir."
+    );
+  }
+  const input = paymentInputSchema.parse(rawInput);
+
+  return prisma.$transaction(async (tx) => {
+    const agg = await tx.invoicePayment.aggregate({
+      where: { invoiceId },
+      _sum: { amount: true },
+    });
+    const paid = Number(agg._sum.amount ?? 0);
+    const total = Number(invoice.totalAmount);
+    const remaining = remainingAmount(total, paid);
+    if (input.amount > remaining + 0.004) {
+      throw new ValidationError(
+        `Tutar kalan bakiyeyi aşamaz (kalan: ${remaining.toFixed(2)} ₺).`
+      );
+    }
+    await tx.invoicePayment.create({
+      data: {
+        invoiceId,
+        amount: input.amount,
+        paidAt: input.paidAt ? new Date(input.paidAt) : new Date(),
+        note: input.note || null,
+        createdByUserId: ctx.userId,
+      },
+    });
+    const newPaid = paid + input.amount;
+    const status = collectionStatus(total, newPaid);
+    await tx.invoice.update({
+      where: { id: invoiceId },
+      data: { status, paidAt: status === "PAID" ? new Date() : null },
+    });
+    return { status };
+  });
+}
+
+/** Supplier-only: remove a recorded payment and recompute the invoice status. */
+export async function deletePayment(ctx: TenantContext, paymentId: string) {
+  requireCompanyType(ctx, CompanyType.SUPPLIER);
+  const payment = await prisma.invoicePayment.findFirst({
+    where: { id: paymentId, invoice: { supplierCompanyId: ctx.companyId } },
+    include: { invoice: { select: { id: true, status: true, totalAmount: true } } },
+  });
+  if (!payment) throw new NotFoundError("Tahsilat kaydı bulunamadı.");
+  if (payment.invoice.status === "CANCELLED") {
+    throw new ValidationError("İptal edilmiş faturanın tahsilatı değiştirilemez.");
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.invoicePayment.delete({ where: { id: paymentId } });
+    const agg = await tx.invoicePayment.aggregate({
+      where: { invoiceId: payment.invoiceId },
+      _sum: { amount: true },
+    });
+    const paid = Number(agg._sum.amount ?? 0);
+    const status = collectionStatus(Number(payment.invoice.totalAmount), paid);
+    await tx.invoice.update({
+      where: { id: payment.invoiceId },
+      data: { status, paidAt: status === "PAID" ? new Date() : null },
+    });
+  });
+}
+
+/**
+ * One-click full collection: records the remaining balance as a payment and
+ * marks the invoice PAID. The invoice must have been sent first.
+ */
 export async function markInvoicePaid(ctx: TenantContext, invoiceId: string) {
   const invoice = await ownedSupplierInvoice(ctx, invoiceId);
   if (invoice.status === "PAID") return;
   if (invoice.status === "CANCELLED") {
     throw new ValidationError("İptal edilmiş fatura ödenmiş olarak işaretlenemez.");
   }
-  await prisma.invoice.update({
-    where: { id: invoice.id },
-    data: { status: "PAID", paidAt: new Date() },
+  if (invoice.status === "DRAFT") {
+    throw new ValidationError("Önce faturayı gönderildi olarak işaretleyin.");
+  }
+  await prisma.$transaction(async (tx) => {
+    const agg = await tx.invoicePayment.aggregate({
+      where: { invoiceId },
+      _sum: { amount: true },
+    });
+    const paid = Number(agg._sum.amount ?? 0);
+    const remaining = remainingAmount(Number(invoice.totalAmount), paid);
+    if (remaining > 0) {
+      await tx.invoicePayment.create({
+        data: {
+          invoiceId,
+          amount: remaining,
+          paidAt: new Date(),
+          note: "Tam tahsilat",
+          createdByUserId: ctx.userId,
+        },
+      });
+    }
+    await tx.invoice.update({
+      where: { id: invoiceId },
+      data: { status: "PAID", paidAt: new Date() },
+    });
   });
 }
 

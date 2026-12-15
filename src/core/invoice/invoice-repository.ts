@@ -20,6 +20,10 @@ export const invoiceInclude = {
     },
     orderBy: { trackingNumber: "asc" as const },
   },
+  payments: {
+    select: { id: true, amount: true, paidAt: true, note: true },
+    orderBy: { paidAt: "asc" as const },
+  },
 } as const;
 
 /** An invoice is visible to the supplier that issued it and the billed customer. */
@@ -84,7 +88,10 @@ export function listBillableShipments(
 /** Issued (sent/paid) invoices of this supplier — light rows for the cari balance view. */
 export function listIssuedInvoicesForSupplier(companyId: string) {
   return prisma.invoice.findMany({
-    where: { supplierCompanyId: companyId, status: { in: ["SENT", "PAID"] } },
+    where: {
+      supplierCompanyId: companyId,
+      status: { in: ["SENT", "PARTIAL", "PAID"] },
+    },
     select: {
       id: true,
       number: true,
@@ -95,6 +102,7 @@ export function listIssuedInvoicesForSupplier(companyId: string) {
       paidAt: true,
       customerCompanyId: true,
       customerCompany: { select: { id: true, name: true } },
+      payments: { select: { amount: true } },
     },
     orderBy: { issueDate: "desc" },
   });
@@ -109,7 +117,7 @@ export function listIssuedInvoicesForCustomerOfSupplier(
     where: {
       supplierCompanyId,
       customerCompanyId,
-      status: { in: ["SENT", "PAID"] },
+      status: { in: ["SENT", "PARTIAL", "PAID"] },
     },
     select: {
       id: true,
@@ -120,6 +128,7 @@ export function listIssuedInvoicesForCustomerOfSupplier(
       dueDate: true,
       paidAt: true,
       customerCompany: { select: { id: true, name: true } },
+      payments: { select: { amount: true } },
     },
     orderBy: { issueDate: "desc" },
   });

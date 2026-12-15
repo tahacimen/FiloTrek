@@ -62,6 +62,45 @@ export async function markInvoicePaidAction(
   return undefined;
 }
 
+export async function recordPaymentAction(
+  invoiceId: string,
+  _prevState: InvoiceFormState,
+  formData: FormData
+): Promise<InvoiceFormState> {
+  try {
+    const ctx = await requireTenantContext();
+    await invoiceService.recordPayment(ctx, invoiceId, {
+      amount: formData.get("amount"),
+      paidAt: formData.get("paidAt") || undefined,
+      note: formData.get("note") || undefined,
+    });
+  } catch (error) {
+    return { error: toActionErrorMessage(error) };
+  }
+  revalidatePath(`/faturalar/${invoiceId}`);
+  revalidatePath("/faturalar");
+  revalidatePath("/faturalar/cari");
+  revalidatePath("/dashboard");
+  return undefined;
+}
+
+export async function deletePaymentAction(
+  paymentId: string,
+  invoiceId: string
+): Promise<InvoiceFormState> {
+  try {
+    const ctx = await requireTenantContext();
+    await invoiceService.deletePayment(ctx, paymentId);
+  } catch (error) {
+    return { error: toActionErrorMessage(error) };
+  }
+  revalidatePath(`/faturalar/${invoiceId}`);
+  revalidatePath("/faturalar");
+  revalidatePath("/faturalar/cari");
+  revalidatePath("/dashboard");
+  return undefined;
+}
+
 export async function cancelInvoiceAction(
   invoiceId: string
 ): Promise<InvoiceFormState> {

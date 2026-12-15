@@ -16,7 +16,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { invoiceStatusBadgeVariant, invoiceStatusLabels } from "@/lib/labels";
-import { formatInvoiceNo, invoiceOverdue } from "@/lib/invoice";
+import {
+  formatInvoiceNo,
+  invoiceOverdue,
+  remainingAmount,
+  sumPayments,
+} from "@/lib/invoice";
 
 const priceFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
@@ -30,9 +35,12 @@ export default async function FaturalarimPage() {
 
   const summary = invoices.reduce(
     (acc, inv) => {
-      if (inv.status === "SENT") {
+      if (inv.status === "SENT" || inv.status === "PARTIAL") {
         acc.open += 1;
-        acc.openAmount += Number(inv.totalAmount);
+        acc.openAmount += remainingAmount(
+          Number(inv.totalAmount),
+          sumPayments(inv.payments)
+        );
       }
       if (inv.status === "PAID") acc.paid += 1;
       if (invoiceOverdue(inv.status, inv.dueDate)) acc.overdue += 1;

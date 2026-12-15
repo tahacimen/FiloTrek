@@ -17,8 +17,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { InvoiceActions } from "@/app/(dashboard)/faturalar/[id]/invoice-actions";
+import { InvoicePayments } from "@/app/(dashboard)/faturalar/[id]/invoice-payments";
 import { invoiceStatusBadgeVariant, invoiceStatusLabels } from "@/lib/labels";
-import { formatInvoiceNo, invoiceOverdue } from "@/lib/invoice";
+import {
+  formatInvoiceNo,
+  invoiceOverdue,
+  remainingAmount,
+  sumPayments,
+} from "@/lib/invoice";
 import { formatDateTime } from "@/lib/format";
 
 const priceFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
@@ -42,6 +48,12 @@ export default async function FaturaDetayPage({
 
   const isSupplier = ctx.companyType === "SUPPLIER";
   const overdue = invoiceOverdue(invoice.status, invoice.dueDate);
+  const paid = sumPayments(invoice.payments);
+  const remaining = remainingAmount(Number(invoice.totalAmount), paid);
+  const showPayments =
+    invoice.status === "SENT" ||
+    invoice.status === "PARTIAL" ||
+    invoice.status === "PAID";
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -138,6 +150,22 @@ export default async function FaturaDetayPage({
           </div>
         </CardContent>
       </Card>
+
+      {showPayments && (
+        <InvoicePayments
+          invoiceId={invoice.id}
+          status={invoice.status}
+          payments={invoice.payments.map((p) => ({
+            id: p.id,
+            amount: Number(p.amount),
+            paidAt: new Date(p.paidAt).toISOString(),
+            note: p.note,
+          }))}
+          paid={paid}
+          remaining={remaining}
+          isSupplier={isSupplier}
+        />
+      )}
 
       <Card>
         <CardHeader>

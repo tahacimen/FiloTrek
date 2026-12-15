@@ -4,10 +4,13 @@ import { prisma } from "@/lib/db";
 import {
   cancelInvoice,
   createInvoice,
+  deletePayment,
   getInvoice,
   markInvoicePaid,
   markInvoiceSent,
+  recordPayment,
 } from "@/core/invoice/invoice-service";
+import { sumPayments } from "@/lib/invoice";
 import {
   cleanupCompanies,
   createCustomerContext,
@@ -151,6 +154,7 @@ describe("invoice-service", () => {
       shipmentIds: [s.id],
       vatRate: 20,
     });
+    await markInvoiceSent(supplier, second.id);
     await markInvoicePaid(supplier, second.id);
     await expect(cancelInvoice(supplier, second.id)).rejects.toThrow();
   });
@@ -166,5 +170,75 @@ describe("invoice-service", () => {
     const stranger = await createSupplierContext();
     companyIds.push(stranger.companyId);
     await expect(getInvoice(stranger, invoice.id)).rejects.toThrow();
+  });
+
+  async function sentInvoice(total: number) {
+    const { supplier, customer } = await setup();
+    const s = await completedShipment(supplier.companyId, customer.companyId, total);
+    const invoice = await createInvoice(supplier, {
+      customerCompanyId: customer.companyId,
+      shipmentIds: [s.id],
+      vatRate: 0,
+    });
+    await markInvoiceSent(supplier, invoice.id);
+    return { supplier, customer, invoiceId: invoice.id };
+  }
+
+  it("records partial payments → PARTIAL, then the rest → PAID", async () => {
+    const { supplier, invoiceId } = await sentInvoice(1000);
+
+    await recordPayment(supplier, invoiceId, { amount: 400 });
+    let inv = await getInvoice(supplier, invoiceId);
+    expect(inv.status).toBe("PARTIAL");
+    expect(sumPayments(inv.payments)).toBe(400);
+
+    await recordPayment(supplier, invoiceId, { amount: 600 });
+    inv = await getInvoice(supplier, invoiceId);
+    expect(inv.status).toBe("PAID");
+    expect(inv.paidAt).not.toBeNull();
+    expect(sumPayments(inv.payments)).toBe(1000);
+  });
+
+  it("refuses a payment above the remaining balance", async () => {
+    const { supplier, invoiceId } = await sentInvoice(500);
+    await recordPayment(supplier, invoiceId, { amount: 300 });
+    await expect(
+      recordPayment(supplier, invoiceId, { amount: 300 })
+    ).rejects.toThrow();
+  });
+
+  it("refuses a payment on a draft (not yet sent) invoice", async () => {
+    const { supplier, customer } = await setup();
+    const s = await completedShipment(supplier.companyId, customer.companyId, 100);
+    const draft = await createInvoice(supplier, {
+      customerCompanyId: customer.companyId,
+      shipmentIds: [s.id],
+      vatRate: 0,
+    });
+    await expect(
+      recordPayment(supplier, draft.id, { amount: 10 })
+    ).rejects.toThrow();
+  });
+
+  it("deleting a payment reverts PAID back to PARTIAL", async () => {
+    const { supplier, invoiceId } = await sentInvoice(1000);
+    await recordPayment(supplier, invoiceId, { amount: 400 });
+    await markInvoicePaid(supplier, invoiceId); // records remaining 600
+    let inv = await getInvoice(supplier, invoiceId);
+    expect(inv.status).toBe("PAID");
+    const lastPayment = inv.payments[inv.payments.length - 1];
+
+    await deletePayment(supplier, lastPayment.id);
+    inv = await getInvoice(supplier, invoiceId);
+    expect(inv.status).toBe("PARTIAL");
+    expect(sumPayments(inv.payments)).toBe(400);
+  });
+
+  it("markInvoicePaid collects the whole remaining balance in one step", async () => {
+    const { supplier, invoiceId } = await sentInvoice(750);
+    await markInvoicePaid(supplier, invoiceId);
+    const inv = await getInvoice(supplier, invoiceId);
+    expect(inv.status).toBe("PAID");
+    expect(sumPayments(inv.payments)).toBe(750);
   });
 });

@@ -55,6 +55,7 @@ export const shipmentBidStatusBadgeVariant: Record<
 export const invoiceStatusLabels: Record<InvoiceStatus, string> = {
   [InvoiceStatus.DRAFT]: "Taslak",
   [InvoiceStatus.SENT]: "Gönderildi",
+  [InvoiceStatus.PARTIAL]: "Kısmen Ödendi",
   [InvoiceStatus.PAID]: "Ödendi",
   [InvoiceStatus.CANCELLED]: "İptal Edildi",
 };
@@ -65,6 +66,7 @@ export const invoiceStatusBadgeVariant: Record<
 > = {
   [InvoiceStatus.DRAFT]: "secondary",
   [InvoiceStatus.SENT]: "warning",
+  [InvoiceStatus.PARTIAL]: "default",
   [InvoiceStatus.PAID]: "success",
   [InvoiceStatus.CANCELLED]: "destructive",
 };

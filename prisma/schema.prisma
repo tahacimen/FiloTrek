@@ -801,10 +801,11 @@ model Shipment {
   @@map("shipments")
 }
 
-/** Fatura yaşam döngüsü: taslak → gönderildi → ödendi; her an iptal. */
+/** Fatura yaşam döngüsü: taslak → gönderildi → kısmen ödendi → ödendi; her an iptal. */
 enum InvoiceStatus {
   DRAFT
   SENT
+  PARTIAL
   PAID
   CANCELLED
 }
@@ -836,13 +837,34 @@ model Invoice {
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
 
-  supplierCompany Company    @relation("SupplierInvoices", fields: [supplierCompanyId], references: [id])
-  customerCompany Company    @relation("CustomerInvoices", fields: [customerCompanyId], references: [id])
+  supplierCompany Company          @relation("SupplierInvoices", fields: [supplierCompanyId], references: [id])
+  customerCompany Company          @relation("CustomerInvoices", fields: [customerCompanyId], references: [id])
   shipments       Shipment[]
+  payments        InvoicePayment[]
 
   @@index([supplierCompanyId, status])
   @@index([customerCompanyId, status])
   @@map("invoices")
+}
+
+/**
+ * Bir faturaya karşı yapılan (kısmi veya tam) tahsilat kaydı. Faturanın
+ * toplam ödenen tutarı bu kayıtların toplamıdır; ödenen >= fatura toplamı
+ * olunca fatura PAID, kısmen ödendiyse PARTIAL olur.
+ */
+model InvoicePayment {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  invoiceId       String   @map("invoice_id") @db.Uuid
+  amount          Decimal  @db.Decimal(12, 2)
+  paidAt          DateTime @map("paid_at")
+  note            String?
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("invoice_payments")
 }
 
 /** İthalat (giriş) / ihracat (çıkış) beyanı. */

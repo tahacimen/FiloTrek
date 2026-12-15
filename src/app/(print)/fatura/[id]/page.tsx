@@ -9,7 +9,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { PrintButton } from "@/app/(print)/fatura/[id]/print-button";
 import { invoiceStatusLabels } from "@/lib/labels";
-import { formatInvoiceNo } from "@/lib/invoice";
+import { formatInvoiceNo, remainingAmount, sumPayments } from "@/lib/invoice";
 
 const priceFmt = new Intl.NumberFormat("tr-TR", {
   minimumFractionDigits: 2,
@@ -60,6 +60,9 @@ export default async function FaturaBelgePage({
     if (error instanceof NotFoundError) notFound();
     throw error;
   }
+
+  const paid = sumPayments(invoice.payments);
+  const remaining = remainingAmount(Number(invoice.totalAmount), paid);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 print:px-0 print:py-0">
@@ -155,6 +158,18 @@ export default async function FaturaBelgePage({
               <span>Genel Toplam</span>
               <span>{priceFmt.format(Number(invoice.totalAmount))} ₺</span>
             </div>
+            {paid > 0 && (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Tahsil edilen</span>
+                  <span>{priceFmt.format(paid)} ₺</span>
+                </div>
+                <div className="flex justify-between font-semibold">
+                  <span>Kalan Bakiye</span>
+                  <span>{priceFmt.format(remaining)} ₺</span>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
