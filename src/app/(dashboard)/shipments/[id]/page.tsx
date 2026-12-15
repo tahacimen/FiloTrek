@@ -17,6 +17,7 @@ import {
   getStatusHistory,
 } from "@/core/shipment/shipment-service";
 import { getActiveReservationForShipment } from "@/core/warehouse/dock-reservation-service";
+import { getCustomsForShipment } from "@/core/customs/customs-service";
 import { listWarehouses } from "@/core/warehouse/warehouse-service";
 import { requireTenantContext } from "@/core/shared/tenant-context";
 import { NotFoundError } from "@/core/shared/errors";
@@ -54,6 +55,7 @@ import { LatestLoadingCard } from "@/app/(dashboard)/shipments/[id]/latest-loadi
 import { LiveShareCard } from "@/app/(dashboard)/shipments/[id]/live-share-card";
 import { WaybillCard } from "@/app/(dashboard)/shipments/[id]/waybill-card";
 import { DeliveryDiscrepancyCard } from "@/app/(dashboard)/shipments/[id]/delivery-discrepancy-card";
+import { CustomsCard } from "@/app/(dashboard)/shipments/[id]/customs-card";
 import { BidListCard } from "@/app/(dashboard)/shipments/[id]/bid-list-card";
 import { RatingCard } from "@/app/(dashboard)/shipments/[id]/rating-card";
 import { ShipmentLiveMap } from "@/components/shipment-live-map-loader";
@@ -122,6 +124,7 @@ export default async function ShipmentDetailPage({
     warehouses,
     bids,
     rating,
+    customs,
   ] = await Promise.all([
     shipment.hasOpenIncident ? getOpenIncident(ctx, shipment.id) : null,
     getDeparturePhoto(shipment.id),
@@ -135,6 +138,7 @@ export default async function ShipmentDetailPage({
     shipment.status === "COMPLETED"
       ? ratingService.getRatingForShipment(shipment.id)
       : null,
+    getCustomsForShipment(ctx, shipment.id),
   ]);
 
   const bidsWithScorecard = await Promise.all(
@@ -637,6 +641,14 @@ export default async function ShipmentDetailPage({
         note={shipment.deliveryDiscrepancyNote}
         recordedAt={shipment.deliveryDiscrepancyAt}
       />
+
+      {(shipment.transportMode !== TransportMode.ROAD || customs) && (
+        <CustomsCard
+          shipmentId={shipment.id}
+          companyType={ctx.companyType}
+          customs={customs}
+        />
+      )}
 
       <LoadReadyCard
         shipmentId={shipment.id}

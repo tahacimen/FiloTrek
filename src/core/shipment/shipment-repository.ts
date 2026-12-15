@@ -24,6 +24,7 @@ const shipmentListInclude = {
       experienceYears: true,
     },
   },
+  customsDeclaration: { select: { status: true } },
 } as const;
 
 /**

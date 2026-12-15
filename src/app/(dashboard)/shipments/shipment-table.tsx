@@ -30,6 +30,7 @@ export type ShipmentRow = Prisma.ShipmentGetPayload<{
     supplierCompany: { select: { id: true; name: true } };
     vehicle: { select: { id: true; plate: true; vehicleType: true } };
     driver: { select: { id: true; fullName: true; phone: true } };
+    customsDeclaration: { select: { status: true } };
   };
 }>;
 
@@ -189,6 +190,10 @@ export function ShipmentTable({
                   {shipment.deliveryDiscrepancyNote && (
                     <StatusChip variant="warning">Tutarsızlık</StatusChip>
                   )}
+                  {shipment.customsDeclaration &&
+                    shipment.customsDeclaration.status !== "CLEARED" && (
+                      <StatusChip variant="warning">Gümrükte</StatusChip>
+                    )}
                 </div>
                 <span className="text-muted-foreground text-xs">
                   {formatDateTime(shipment.updatedAt)}
