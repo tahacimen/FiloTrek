@@ -1,6 +1,9 @@
 import {
   CompanyType,
   ContractPricingMethod,
+  CustomsDirection,
+  CustomsLine,
+  CustomsStatus,
   DemoRequestStatus,
   DockReservationStatus,
   DockReservationType,
@@ -64,6 +67,35 @@ export const invoiceStatusBadgeVariant: Record<
   [InvoiceStatus.SENT]: "warning",
   [InvoiceStatus.PAID]: "success",
   [InvoiceStatus.CANCELLED]: "destructive",
+};
+
+export const customsStatusLabels: Record<CustomsStatus, string> = {
+  [CustomsStatus.PREPARING]: "Hazırlık",
+  [CustomsStatus.DECLARED]: "Beyan Verildi",
+  [CustomsStatus.INSPECTION]: "Kontrol / Muayene",
+  [CustomsStatus.CLEARED]: "Serbest Bırakıldı",
+};
+
+export const customsStatusBadgeVariant: Record<
+  CustomsStatus,
+  "default" | "secondary" | "outline" | "destructive" | "success" | "warning"
+> = {
+  [CustomsStatus.PREPARING]: "secondary",
+  [CustomsStatus.DECLARED]: "default",
+  [CustomsStatus.INSPECTION]: "warning",
+  [CustomsStatus.CLEARED]: "success",
+};
+
+export const customsDirectionLabels: Record<CustomsDirection, string> = {
+  [CustomsDirection.IMPORT]: "İthalat",
+  [CustomsDirection.EXPORT]: "İhracat",
+};
+
+export const customsLineLabels: Record<CustomsLine, string> = {
+  [CustomsLine.RED]: "Kırmızı Hat",
+  [CustomsLine.YELLOW]: "Sarı Hat",
+  [CustomsLine.GREEN]: "Yeşil Hat",
+  [CustomsLine.BLUE]: "Mavi Hat",
 };
 
 export const vehicleTypeLabels: Record<VehicleType, string> = {

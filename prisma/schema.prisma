@@ -791,6 +791,7 @@ model Shipment {
   dockReservations DockReservation[]
   bids             ShipmentBid[]
   rating           Rating?
+  customsDeclaration CustomsDeclaration?
 
   @@index([customerCompanyId, status])
   @@index([supplierCompanyId, status])
@@ -842,6 +843,54 @@ model Invoice {
   @@index([supplierCompanyId, status])
   @@index([customerCompanyId, status])
   @@map("invoices")
+}
+
+/** İthalat (giriş) / ihracat (çıkış) beyanı. */
+enum CustomsDirection {
+  IMPORT
+  EXPORT
+}
+
+/** Muayene hattı: kırmızı (fiziki+belge), sarı (belge), yeşil (muafiyet), mavi (sonradan kontrol). */
+enum CustomsLine {
+  RED
+  YELLOW
+  GREEN
+  BLUE
+}
+
+/** Gümrük süreci: hazırlık → beyan (tescil) → kontrol/muayene → serbest bırakma. */
+enum CustomsStatus {
+  PREPARING
+  DECLARED
+  INSPECTION
+  CLEARED
+}
+
+/**
+ * Bir seferin (genellikle deniz/hava, uluslararası) gümrük beyanname ve
+ * takip kaydı. Sefere 1-1 bağlıdır; nakliyeci (forwarder) yönetir, her iki
+ * taraf görür. declaredAt beyan tescilinde, clearedAt eşya serbest
+ * bırakıldığında işaretlenir.
+ */
+model CustomsDeclaration {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  shipmentId        String           @unique @map("shipment_id") @db.Uuid
+  direction         CustomsDirection
+  status            CustomsStatus    @default(PREPARING)
+  declarationNumber String?          @map("declaration_number")
+  customsOffice     String?          @map("customs_office")
+  line              CustomsLine?
+  notes             String?
+  declaredAt        DateTime?        @map("declared_at")
+  clearedAt         DateTime?        @map("cleared_at")
+  createdByUserId   String?          @map("created_by_user_id") @db.Uuid
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@map("customs_declarations")
 }
 
 enum ShipmentBidStatus {
