@@ -837,14 +837,45 @@ model Invoice {
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
 
-  supplierCompany Company          @relation("SupplierInvoices", fields: [supplierCompanyId], references: [id])
-  customerCompany Company          @relation("CustomerInvoices", fields: [customerCompanyId], references: [id])
+  supplierCompany Company           @relation("SupplierInvoices", fields: [supplierCompanyId], references: [id])
+  customerCompany Company           @relation("CustomerInvoices", fields: [customerCompanyId], references: [id])
   shipments       Shipment[]
   payments        InvoicePayment[]
+  lineItems       InvoiceLineItem[]
 
   @@index([supplierCompanyId, status])
   @@index([customerCompanyId, status])
   @@map("invoices")
+}
+
+/** Navlun dışındaki ek fatura kalemi türleri (SAP TM "charge types" karşılığı). */
+enum InvoiceChargeType {
+  FREIGHT // Navlun
+  FUEL // Yakıt farkı
+  WAITING // Bekleme / Ardiye
+  INSURANCE // Sigorta
+  HANDLING // Hamaliye (yükleme/boşaltma)
+  OTHER // Diğer
+}
+
+/**
+ * Bir faturaya elle eklenen ek kalem (yakıt farkı, bekleme, sigorta, hamaliye
+ * vb.). Faturanın taban tutarı = seferlerin navlun toplamı + bu kalemlerin
+ * toplamı. Kalemler de fatura oluşturulurken dondurulur.
+ */
+model InvoiceLineItem {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  invoiceId   String            @map("invoice_id") @db.Uuid
+  chargeType  InvoiceChargeType @map("charge_type")
+  description String?
+  amount      Decimal           @db.Decimal(12, 2)
+  sortOrder   Int               @default(0) @map("sort_order")
+  createdAt   DateTime          @default(now()) @map("created_at")
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("invoice_line_items")
 }
 
 /**

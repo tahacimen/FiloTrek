@@ -24,6 +24,10 @@ export const invoiceInclude = {
     select: { id: true, amount: true, paidAt: true, note: true },
     orderBy: { paidAt: "asc" as const },
   },
+  lineItems: {
+    select: { id: true, chargeType: true, description: true, amount: true },
+    orderBy: { sortOrder: "asc" as const },
+  },
 } as const;
 
 /** An invoice is visible to the supplier that issued it and the billed customer. */

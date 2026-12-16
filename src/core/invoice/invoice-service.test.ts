@@ -74,6 +74,31 @@ describe("invoice-service", () => {
     expect(billed.map((b) => b.id).sort()).toEqual([s1.id, s2.id].sort());
   });
 
+  it("adds non-freight line items to the base and stores them in order", async () => {
+    const { supplier, customer } = await setup();
+    const s = await completedShipment(supplier.companyId, customer.companyId, 1000);
+
+    const invoice = await createInvoice(supplier, {
+      customerCompanyId: customer.companyId,
+      shipmentIds: [s.id],
+      lineItems: [
+        { chargeType: "FUEL", description: "Yakıt farkı", amount: 150 },
+        { chargeType: "WAITING", amount: 50 },
+      ],
+      vatRate: 20,
+    });
+
+    // base = navlun 1000 + ek 200 = 1200; KDV 240; toplam 1440
+    expect(invoice.baseAmount.toString()).toBe("1200");
+    expect(invoice.vatAmount.toString()).toBe("240");
+    expect(invoice.totalAmount.toString()).toBe("1440");
+
+    const full = await getInvoice(supplier, invoice.id);
+    expect(full.lineItems.map((l) => l.chargeType)).toEqual(["FUEL", "WAITING"]);
+    expect(full.lineItems[0].description).toBe("Yakıt farkı");
+    expect(full.lineItems[0].amount.toString()).toBe("150");
+  });
+
   it("refuses to bill a shipment that is already on another invoice", async () => {
     const { supplier, customer } = await setup();
     const s = await completedShipment(supplier.companyId, customer.companyId, 200);

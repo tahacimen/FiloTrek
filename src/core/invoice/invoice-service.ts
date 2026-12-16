@@ -85,10 +85,15 @@ export async function createInvoice(ctx: TenantContext, rawInput: unknown) {
       );
     }
 
-    const base = shipments.reduce(
+    const freight = shipments.reduce(
       (acc, s) => acc.plus(s.agreedPrice ?? 0),
       new Prisma.Decimal(0)
     );
+    const extras = input.lineItems.reduce(
+      (acc, li) => acc.plus(li.amount),
+      new Prisma.Decimal(0)
+    );
+    const base = freight.plus(extras);
     const vatRate = new Prisma.Decimal(input.vatRate);
     const vatAmount = base.times(vatRate).div(100).toDecimalPlaces(2);
     const totalAmount = base.plus(vatAmount);
@@ -104,6 +109,14 @@ export async function createInvoice(ctx: TenantContext, rawInput: unknown) {
         dueDate: input.dueDate ? new Date(input.dueDate) : null,
         notes: input.notes || null,
         createdByUserId: ctx.userId,
+        lineItems: {
+          create: input.lineItems.map((li, i) => ({
+            chargeType: li.chargeType,
+            description: li.description ?? null,
+            amount: new Prisma.Decimal(li.amount),
+            sortOrder: i,
+          })),
+        },
       },
     });
 

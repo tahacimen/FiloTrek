@@ -17,9 +17,23 @@ export async function createInvoiceAction(
   let invoiceId: string;
   try {
     const ctx = await requireTenantContext();
+    // Ek kalemler üç paralel dizi olarak gelir (tür / açıklama / tutar); indekse
+    // göre eşleyip boş tutarlı satırları atlıyoruz.
+    const types = formData.getAll("lineItemType");
+    const descriptions = formData.getAll("lineItemDescription");
+    const amounts = formData.getAll("lineItemAmount");
+    const lineItems = types
+      .map((chargeType, i) => ({
+        chargeType,
+        description: descriptions[i] || undefined,
+        amount: amounts[i],
+      }))
+      .filter((li) => String(li.amount ?? "").trim() !== "");
+
     const invoice = await invoiceService.createInvoice(ctx, {
       customerCompanyId: formData.get("customerCompanyId"),
       shipmentIds: formData.getAll("shipmentIds"),
+      lineItems,
       vatRate: formData.get("vatRate"),
       dueDate: formData.get("dueDate") || undefined,
       notes: formData.get("notes") || undefined,

@@ -11,6 +11,7 @@ import {
   DriverStatus,
   InvitationRole,
   InvitationStatus,
+  InvoiceChargeType,
   InvoiceStatus,
   PaymentStatus,
   ShipmentBidStatus,
@@ -69,6 +70,15 @@ export const invoiceStatusBadgeVariant: Record<
   [InvoiceStatus.PARTIAL]: "default",
   [InvoiceStatus.PAID]: "success",
   [InvoiceStatus.CANCELLED]: "destructive",
+};
+
+export const invoiceChargeTypeLabels: Record<InvoiceChargeType, string> = {
+  [InvoiceChargeType.FREIGHT]: "Navlun",
+  [InvoiceChargeType.FUEL]: "Yakıt Farkı",
+  [InvoiceChargeType.WAITING]: "Bekleme / Ardiye",
+  [InvoiceChargeType.INSURANCE]: "Sigorta",
+  [InvoiceChargeType.HANDLING]: "Hamaliye",
+  [InvoiceChargeType.OTHER]: "Diğer",
 };
 
 export const customsStatusLabels: Record<CustomsStatus, string> = {

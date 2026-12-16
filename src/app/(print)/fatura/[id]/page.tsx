@@ -8,7 +8,7 @@ import { NotFoundError } from "@/core/shared/errors";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { PrintButton } from "@/app/(print)/fatura/[id]/print-button";
-import { invoiceStatusLabels } from "@/lib/labels";
+import { invoiceChargeTypeLabels, invoiceStatusLabels } from "@/lib/labels";
 import { formatInvoiceNo, remainingAmount, sumPayments } from "@/lib/invoice";
 
 const priceFmt = new Intl.NumberFormat("tr-TR", {
@@ -136,6 +136,18 @@ export default async function FaturaBelgePage({
                 <td className="py-2">{s.tonnage.toString()} ton</td>
                 <td className="py-2 text-right whitespace-nowrap">
                   {s.agreedPrice ? `${priceFmt.format(Number(s.agreedPrice))} ₺` : "—"}
+                </td>
+              </tr>
+            ))}
+            {invoice.lineItems.map((li) => (
+              <tr key={li.id} className="border-b">
+                <td className="py-2" />
+                <td className="py-2" colSpan={2}>
+                  {invoiceChargeTypeLabels[li.chargeType]}
+                  {li.description && ` · ${li.description}`}
+                </td>
+                <td className="py-2 text-right whitespace-nowrap">
+                  {priceFmt.format(Number(li.amount))} ₺
                 </td>
               </tr>
             ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus, X } from "lucide-react";
 
 import {
   createInvoiceAction,
@@ -20,6 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { InvoiceChargeType } from "@/generated/prisma/enums";
+import { invoiceChargeTypeLabels } from "@/lib/labels";
 
 export type BillableShipment = {
   id: string;
@@ -33,7 +35,32 @@ export type BillableShipment = {
   customerName: string;
 };
 
+type ExtraLine = {
+  key: string;
+  chargeType: InvoiceChargeType;
+  description: string;
+  amount: string;
+};
+
 const priceFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+
+// Navlun seferlerden gelir; ek kalemlerde varsayılan olarak yakıt farkı önerilir.
+const CHARGE_TYPE_ORDER: InvoiceChargeType[] = [
+  InvoiceChargeType.FUEL,
+  InvoiceChargeType.WAITING,
+  InvoiceChargeType.INSURANCE,
+  InvoiceChargeType.HANDLING,
+  InvoiceChargeType.FREIGHT,
+  InvoiceChargeType.OTHER,
+];
+
+let lineCounter = 0;
+const newLine = (): ExtraLine => ({
+  key: `line-${lineCounter++}`,
+  chargeType: InvoiceChargeType.FUEL,
+  description: "",
+  amount: "",
+});
 
 export function InvoiceCreateForm({
   billable,
@@ -50,6 +77,7 @@ export function InvoiceCreateForm({
     customers.length === 1 ? customers[0].id : ""
   );
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [extras, setExtras] = useState<ExtraLine[]>([]);
   const [vatRate, setVatRate] = useState("20");
   const [state, formAction, isPending] = useActionState<
     InvoiceFormState,
@@ -75,9 +103,17 @@ export function InvoiceCreateForm({
     });
   }
 
-  const base = rows
+  function updateExtra(key: string, patch: Partial<ExtraLine>) {
+    setExtras((prev) =>
+      prev.map((l) => (l.key === key ? { ...l, ...patch } : l))
+    );
+  }
+
+  const freight = rows
     .filter((s) => selected.has(s.id))
     .reduce((acc, s) => acc + s.price, 0);
+  const extrasTotal = extras.reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
+  const base = freight + extrasTotal;
   const rate = Number(vatRate) || 0;
   const vat = Math.round(base * rate) / 100;
   const total = base + vat;
@@ -97,6 +133,19 @@ export function InvoiceCreateForm({
       {[...selected].map((id) => (
         <input key={id} type="hidden" name="shipmentIds" value={id} />
       ))}
+      {extras
+        .filter((l) => l.amount.trim() !== "")
+        .map((l) => (
+          <div key={l.key}>
+            <input type="hidden" name="lineItemType" value={l.chargeType} />
+            <input
+              type="hidden"
+              name="lineItemDescription"
+              value={l.description}
+            />
+            <input type="hidden" name="lineItemAmount" value={l.amount} />
+          </div>
+        ))}
 
       <Card>
         <CardHeader>
@@ -154,6 +203,90 @@ export function InvoiceCreateForm({
         </Card>
       )}
 
+      {customerId && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Ek Kalemler (opsiyonel)</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {extras.length === 0 && (
+              <p className="text-muted-foreground text-sm">
+                Yakıt farkı, bekleme, sigorta, hamaliye gibi navlun dışı
+                kalemleri buraya ekleyebilirsiniz.
+              </p>
+            )}
+            {extras.map((l) => (
+              <div
+                key={l.key}
+                className="flex flex-col gap-2 sm:flex-row sm:items-center"
+              >
+                <Select
+                  value={l.chargeType}
+                  onValueChange={(v) =>
+                    updateExtra(l.key, { chargeType: v as InvoiceChargeType })
+                  }
+                >
+                  <SelectTrigger className="w-full sm:w-44">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CHARGE_TYPE_ORDER.map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {invoiceChargeTypeLabels[t]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  placeholder="Açıklama (opsiyonel)"
+                  value={l.description}
+                  maxLength={200}
+                  onChange={(e) =>
+                    updateExtra(l.key, { description: e.target.value })
+                  }
+                  className="flex-1"
+                />
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    inputMode="decimal"
+                    placeholder="Tutar"
+                    value={l.amount}
+                    onChange={(e) =>
+                      updateExtra(l.key, { amount: e.target.value })
+                    }
+                    className="w-32"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Kalemi kaldır"
+                    onClick={() =>
+                      setExtras((prev) => prev.filter((x) => x.key !== l.key))
+                    }
+                  >
+                    <X />
+                  </Button>
+                </div>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              onClick={() => setExtras((prev) => [...prev, newLine()])}
+            >
+              <Plus />
+              Kalem ekle
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Fatura Bilgileri</CardTitle>
@@ -184,6 +317,16 @@ export function InvoiceCreateForm({
           </div>
 
           <div className="flex flex-col gap-1 border-t pt-3 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Navlun</span>
+              <span>{priceFmt.format(freight)} ₺</span>
+            </div>
+            {extrasTotal !== 0 && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Ek kalemler</span>
+                <span>{priceFmt.format(extrasTotal)} ₺</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-muted-foreground">Ara toplam</span>
               <span>{priceFmt.format(base)} ₺</span>

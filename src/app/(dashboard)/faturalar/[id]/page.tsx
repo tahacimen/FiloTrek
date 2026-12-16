@@ -18,7 +18,11 @@ import {
 } from "@/components/ui/table";
 import { InvoiceActions } from "@/app/(dashboard)/faturalar/[id]/invoice-actions";
 import { InvoicePayments } from "@/app/(dashboard)/faturalar/[id]/invoice-payments";
-import { invoiceStatusBadgeVariant, invoiceStatusLabels } from "@/lib/labels";
+import {
+  invoiceChargeTypeLabels,
+  invoiceStatusBadgeVariant,
+  invoiceStatusLabels,
+} from "@/lib/labels";
 import {
   formatInvoiceNo,
   invoiceOverdue,
@@ -131,6 +135,33 @@ export default async function FaturaDetayPage({
               ))}
             </TableBody>
           </Table>
+
+          {invoice.lineItems.length > 0 && (
+            <div className="mt-4 flex flex-col gap-1.5 border-t pt-4">
+              <p className="text-muted-foreground text-xs font-medium">
+                Ek Kalemler
+              </p>
+              {invoice.lineItems.map((li) => (
+                <div
+                  key={li.id}
+                  className="flex items-center justify-between text-sm"
+                >
+                  <span className="min-w-0 truncate">
+                    {invoiceChargeTypeLabels[li.chargeType]}
+                    {li.description && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {li.description}
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap">
+                    {priceFmt.format(Number(li.amount))} ₺
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="mt-4 flex flex-col gap-1 border-t pt-4 text-sm">
             <div className="flex justify-between">
