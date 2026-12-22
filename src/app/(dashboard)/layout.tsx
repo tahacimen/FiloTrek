@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { DashboardNav } from "@/components/dashboard/nav";
 import { BottomNav } from "@/components/dashboard/bottom-nav";
+import { PageTransition } from "@/components/page-transition";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { Logo } from "@/components/logo";
@@ -68,7 +69,7 @@ export default async function DashboardLayout({
           </div>
         </header>
         <main className="pb-appbar flex-1 px-4 pt-4 md:px-6 md:pt-6 md:pb-6">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
 

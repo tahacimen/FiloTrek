@@ -2,6 +2,7 @@ import { requireDriverContext } from "@/core/shared/driver-context";
 import { getCompanyById } from "@/core/company/company-repository";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { Logo } from "@/components/logo";
+import { PageTransition } from "@/components/page-transition";
 
 export default async function DriverLayout({
   children,
@@ -25,7 +26,9 @@ export default async function DriverLayout({
         />
       </header>
       <main className="flex-1 px-4 pt-4 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] md:px-6 md:pt-6">
-        <div className="mx-auto flex max-w-2xl flex-col gap-6">{children}</div>
+        <PageTransition>
+          <div className="mx-auto flex max-w-2xl flex-col gap-6">{children}</div>
+        </PageTransition>
       </main>
     </div>
   );

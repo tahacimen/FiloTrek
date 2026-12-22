@@ -140,6 +140,44 @@
     /* "Sığmayan alan" şikâyetinin ana nedeni: bir öğenin taşması tüm sayfayı
      * yatay kaydırılabilir yapıyordu. Mobilde yatay taşmayı kesiyoruz. */
     overflow-x: hidden;
+    /* Sayfa kenarında zincirleme bounce / tarayıcı pull-to-refresh'i kes —
+     * standalone uygulama hissi. */
+    overscroll-behavior-y: none;
+  }
+  /* Dokunduğunda çıkan gri parlama flaşını kaldır (native his). */
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/*
+ * Sayfalar arası yumuşak giriş — içerik her gezinmede hafifçe belirip yukarı
+ * kayar; native uygulamadaki geçiş hissini ucuza verir. Hareket azaltma
+ * tercihine saygı duyar.
+ */
+@keyframes logigo-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-enter {
+  animation: logigo-page-enter 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
   }
 }
 

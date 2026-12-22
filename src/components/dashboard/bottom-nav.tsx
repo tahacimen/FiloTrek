@@ -120,13 +120,18 @@ export function BottomNav({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors active:bg-accent/50",
                   active
                     ? "text-brand"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Icon className={cn("size-5", active && "scale-110")} />
+                <Icon
+                  className={cn(
+                    "size-5 transition-transform active:scale-90",
+                    active && "scale-110"
+                  )}
+                />
                 {item.label}
               </Link>
             );
@@ -137,13 +142,13 @@ export function BottomNav({
             aria-label="Tüm menü"
             aria-expanded={menuOpen}
             className={cn(
-              "flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
+              "flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors active:bg-accent/50",
               menuOpen
                 ? "text-brand"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Menu className="size-5" />
+            <Menu className="size-5 transition-transform active:scale-90" />
             Menü
           </button>
         </div>
