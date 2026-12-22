@@ -130,10 +130,33 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* iOS'ta yatay döndürmede metnin kendiliğinden büyümesini engeller. */
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-geist-sans), system-ui, sans-serif;
+    /* "Sığmayan alan" şikâyetinin ana nedeni: bir öğenin taşması tüm sayfayı
+     * yatay kaydırılabilir yapıyordu. Mobilde yatay taşmayı kesiyoruz. */
+    overflow-x: hidden;
   }
+}
+
+/*
+ * Mobil "uygulama kabuğu" yardımcıları — çentikli ekranların alt güvenli
+ * alanını (env safe-area-inset-bottom) alt tab bar ve içerik için ayırır.
+ */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* Alt tab bar yüksekliği (3.5rem) + telefonun alt güvenli alanı kadar boşluk;
+ * sabit alt bar'ın içeriği örtmemesi için ana içeriğe uygulanır. */
+@utility pb-appbar {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 /*

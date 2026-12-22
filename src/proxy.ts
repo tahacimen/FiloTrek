@@ -248,7 +248,10 @@ export const config = {
   // redirect-bounced to /login by the block below. Bit by this exact gap
   // once already: favicon.ico was excluded by name but no other image
   // extension was, so /logo-icon.png 307'd to /login until this was added.
+  // The PWA manifest (/manifest.webmanifest) is fetched by the browser WITHOUT
+  // credentials, so it must be excluded too — otherwise the no-session request
+  // 307s to /login and the app won't install / go standalone on phones.
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico|pdf)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|ico|pdf)$).*)",
   ],
 };
