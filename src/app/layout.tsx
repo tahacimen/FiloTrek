@@ -29,6 +29,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Ekran tek sabit boyutta kalsın — native uygulama gibi parmakla
+  // yakınlaştırma (pinch-zoom) kapalı. Input'lar zaten 16px olduğundan
+  // odaklanınca da zoom olmaz.
+  maximumScale: 1,
+  userScalable: false,
   // Çentik/yuvarlak köşeli ekranlarda içeriğin kenarlara dayanması ve
   // safe-area env() değerlerinin çalışması için.
   viewportFit: "cover",
