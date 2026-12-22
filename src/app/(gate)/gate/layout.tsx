@@ -15,7 +15,7 @@ export default async function GateLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between border-b px-4 py-2.5 md:px-6">
+      <header className="pt-safe bg-background/95 sticky top-0 z-30 flex items-center justify-between border-b px-4 py-2.5 backdrop-blur md:px-6">
         <div className="flex items-center gap-2">
           <Logo className="h-8 w-auto" />
           <span className="text-muted-foreground font-semibold">Nizamiye</span>
@@ -25,7 +25,7 @@ export default async function GateLayout({
           companyName={company?.name ?? "Müşteri"}
         />
       </header>
-      <main className="flex-1 p-4 md:p-6">
+      <main className="flex-1 px-4 pt-4 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] md:px-6 md:pt-6">
         <div className="mx-auto flex max-w-2xl flex-col gap-6">{children}</div>
       </main>
     </div>
